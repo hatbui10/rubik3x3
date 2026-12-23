@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rubik 3×3 Studio — Xoay 3D &amp; Hướng Dẫn Giải Từng Tầng</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span class="bm-cell" style="background:#ef4444"></span>
+          <span class="bm-cell" style="background:#facc15"></span>
+          <span class="bm-cell" style="background:#22c55e"></span>
+          <span class="bm-cell" style="background:#3b82f6"></span>
+        </div>
+        <div>
+          <h1 class="brand-title">Rubik 3×3 Studio</h1>
+          <p class="brand-sub">Tương tác 3D trực tiếp &amp; Hướng dẫn giải từng tầng</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="stat-pill" title="Số nước đã xoay">
+          <span class="stat-label">Nước xoay</span>
+          <span id="moveCounter" class="stat-val">0</span>
+        </div>
+        <button id="btnUndo" class="btn btn-secondary" title="Hoàn tác (Phím Z)" disabled>
+          <span>↩</span> Hoàn tác
+        </button>
+        <div class="hint-menu-wrap" id="hintMenuWrap">
+          <button id="btnHint" class="btn btn-hint" aria-haspopup="true" aria-expanded="false" title="Gợi ý cách giải từ trạng thái hiện tại">
+            <span>💡</span> Gợi ý <span aria-hidden="true">▾</span>
+          </button>
+          <div id="hintMenu" class="hint-menu hidden" role="menu" aria-label="Lựa chọn gợi ý">
+            <button type="button" id="btnHintCurrentLayer" class="hint-menu-item" role="menuitem">
+              <span class="hint-menu-title">🏁 Giải tầng hiện tại</span>
+              <span id="hintCurrentLayerDesc" class="hint-menu-desc">—</span>
+            </button>
+            <button type="button" id="btnHintWholeCube" class="hint-menu-item" role="menuitem">
+              <span class="hint-menu-title">🧩 Giải toàn bộ khối</span>
+              <span id="hintWholeCubeDesc" class="hint-menu-desc">—</span>
+            </button>
+          </div>
+        </div>
+        <button id="btnScramble" class="btn btn-primary">
+          <span>🔀</span> Xáo trộn
+        </button>
+        <button id="btnReset" class="btn btn-ghost">
+          <span>↺</span> Đặt lại
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 2-Column Workspace -->
+    <main class="workspace">
+      <!-- Left: 3D Cube Stage & Controls -->
+      <section class="stage-column">
+        <div class="cube-stage-card">
+          <!-- Stage Top Overlay -->
+          <div class="stage-overlay-top">
+            <div id="statusBadge" class="status-badge status-solved">
+              <span class="status-dot"></span>
+              <span id="statusText">Đã giải hoàn chỉnh</span>
+            </div>
+
+            <div class="camera-presets" role="group" aria-label="Góc nhìn camera">
+              <button class="cam-btn active" data-yaw="-0.62" data-pitch="0.48" title="Góc chuẩn (Vàng trên, Xanh lá trước, Đỏ phải)">Góc chuẩn</button>
+              <button class="cam-btn" data-yaw="-0.55" data-pitch="-0.58" title="Nhìn xuống mặt đáy Trắng">Đáy Trắng</button>
+              <button class="cam-btn" data-yaw="2.52" data-pitch="0.48" title="Xoay ra mặt sau (Xanh dương, Cam)">Mặt sau</button>
+            </div>
+          </div>
+
+          <!-- 3D Canvas Container -->
+          <div class="canvas-wrap">
+            <canvas id="rubikCanvas" aria-label="Khối Rubik 3D tương tác"></canvas>
+          </div>
+
+          <!-- Stage Bottom Hint & Playback Bar -->
+          <div id="stageHint" class="stage-hint">
+            <span>🖱️ <strong>Kéo ô màu</strong> để xoay tầng</span>
+            <span class="sep">•</span>
+            <span><strong>Kéo nền</strong> (hoặc Shift + kéo) để xoay góc nhìn</span>
+          </div>
+
+          <div id="playbackBar" class="playback-bar hidden">
+            <div class="playback-header">
+              <span id="playbackTitle" class="playback-title">Mô phỏng bước</span>
+              <div class="playback-speed">
+                <label for="speedSelect">Tốc độ:</label>
+                <select id="speedSelect" title="Tốc độ mô phỏng — mức Chậm được đặt mặc định để dễ theo dõi từng nước xoay">
+                  <option value="1200">🐢 Cực chậm</option>
+                  <option value="800" selected>🐌 Chậm — dễ theo dõi</option>
+                  <option value="500">Vừa</option>
+                  <option value="280">Nhanh</option>
+                </select>
+                <button id="btnClosePlayback" class="icon-close" title="Đóng trình mô phỏng">✕</button>
+              </div>
+            </div>
+            <div id="playbackMoves" class="playback-moves"></div>
+            <div class="playback-controls">
+              <button id="btnStepBack" class="btn btn-sm btn-secondary">◀ Lùi</button>
+              <button id="btnPlayPause" class="btn btn-sm btn-primary">▶ Chạy tiếp</button>
+              <button id="btnStepNext" class="btn btn-sm btn-secondary">Tiếp ▶</button>
+              <span id="playbackCounter" class="playback-counter">0 / 0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tactile Move Pad -->
+        <div class="movepad-card">
+          <div class="movepad-head">
+            <span class="movepad-title">Bảng điều khiển xoay tầng</span>
+            <span class="movepad-kbd-hint">Phím tắt: <kbd>U</kbd> <kbd>D</kbd> <kbd>L</kbd> <kbd>R</kbd> <kbd>F</kbd> <kbd>B</kbd> (+ <kbd>Shift</kbd> để xoay ngược <code>'</code>)</span>
+          </div>
+          <div class="movepad-grid" id="movePad">
+            <button class="move-btn" data-move="U"><span class="face-dot" style="background:#facc15;border-color:#ca8a04"></span>U</button>
+            <button class="move-btn" data-move="R"><span class="face-dot" style="background:#ef4444"></span>R</button>
+            <button class="move-btn" data-move="F"><span class="face-dot" style="background:#22c55e"></span>F</button>
+            <button class="move-btn" data-move="D"><span class="face-dot" style="background:#f8fafc;border-color:#94a3b8"></span>D</button>
+            <button class="move-btn" data-move="L"><span class="face-dot" style="background:#f97316"></span>L</button>
+            <button class="move-btn" data-move="B"><span class="face-dot" style="background:#3b82f6"></span>B</button>
+
+            <button class="move-btn move-prime" data-move="U'"><span class="face-dot" style="background:#facc15;border-color:#ca8a04"></span>U'</button>
+            <button class="move-btn move-prime" data-move="R'"><span class="face-dot" style="background:#ef4444"></span>R'</button>
+            <button class="move-btn move-prime" data-move="F'"><span class="face-dot" style="background:#22c55e"></span>F'</button>
+            <button class="move-btn move-prime" data-move="D'"><span class="face-dot" style="background:#f8fafc;border-color:#94a3b8"></span>D'</button>
+            <button class="move-btn move-prime" data-move="L'"><span class="face-dot" style="background:#f97316"></span>L'</button>
+            <button class="move-btn move-prime" data-move="B'"><span class="face-dot" style="background:#3b82f6"></span>B'</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Layer-by-Layer Guide & Live Solver -->
+      <aside class="guide-column">
+        <div class="guide-panel">
+          <!-- Segmented Tabs -->
+          <div class="panel-tabs" role="tablist">
+            <button class="tab-btn active" data-tab="tutorial" role="tab" aria-selected="true">
+              📘 Hướng dẫn 7 bước
+            </button>
+            <button class="tab-btn" data-tab="solver" role="tab" aria-selected="false">
+              🧭 Trợ lý giải khối hiện tại
+            </button>
+          </div>
+
+          <!-- Tab 1: 7-Step Layer-by-Layer Guide -->
+          <div id="tabTutorial" class="tab-content active">
+            <div class="layer-progress-strip" id="layerProgressStrip"></div>
+            <div id="guideStepsList" class="guide-steps-list"></div>
+
+            <!-- Notation Cheat Sheet -->
+            <details class="notation-card">
+              <summary>📖 Quy ước ký hiệu xoay mặt (U, D, L, R, F, B)</summary>
+              <div id="notationList" class="notation-grid"></div>
+            </details>
+          </div>
+
+          <!-- Tab 2: Live Smart Solver for Current Cube -->
+          <div id="tabSolver" class="tab-content">
+            <div id="solverSummaryCard" class="solver-summary-card"></div>
+            <div id="solverStepsBreakdown" class="solver-steps-breakdown"></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="cube-engine.js"></script>
+  <script src="solver.js"></script>
+  <script src="renderer.js"></script>
+  <script src="guide-data.js"></script>
+  <script src="app.js"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6ead974cfaf09fc',t:'MTc5ODA2NTQzMQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6ead974cfaf09fc',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
