@@ -1,0 +1,4026 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rubik 3×3 Studio — Xoay 3D &amp; Hướng Dẫn Giải Từng Tầng</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+/* ===== styles.css (gộp sẵn) ===== */
+:root {
+  color-scheme: dark;
+  --bg-page: #0a0f1a;
+  --bg-surface: #141d31;
+  --bg-subtle: #1c2942;
+  --border: #263550;
+  --border-strong: #36507a;
+  --ink: #e8eef8;
+  --ink-muted: #aebdd4;
+  --ink-soft: #8ca0bb;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-soft: #172a4d;
+  --success: #22c55e;
+  --success-soft: #10301f;
+  --warn: #eab308;
+  --warn-soft: #2e2608;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 10px 28px -8px rgba(0, 0, 0, 0.5), 0 2px 8px -2px rgba(0, 0, 0, 0.35);
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: radial-gradient(1100px 550px at 50% -80px, #17263f 0%, var(--bg-page) 60%);
+  color: var(--ink);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, select {
+  font-family: inherit;
+}
+
+code, kbd, .mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+.app-shell {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 14px 18px 24px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Top Bar */
+.topbar {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  box-shadow: var(--shadow-sm);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  padding: 4px;
+  background: #0a0f1a;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.bm-cell {
+  border-radius: 3px;
+  display: block;
+}
+
+.brand-title {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.brand-sub {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.stat-pill {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+}
+
+.stat-label {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.stat-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+/* Buttons */
+.btn {
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-sm {
+  padding: 6px 10px;
+  font-size: 0.78rem;
+  border-radius: 8px;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.btn-secondary {
+  background: var(--bg-surface);
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+.btn-secondary:hover:not(:disabled) {
+  background: var(--bg-subtle);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink-muted);
+  border-color: var(--border);
+}
+.btn-ghost:hover:not(:disabled) {
+  background: var(--bg-subtle);
+  color: var(--ink);
+}
+
+.btn-success {
+  background: var(--success);
+  color: #ffffff;
+}
+.btn-success:hover:not(:disabled) {
+  background: #15803d;
+}
+
+/* Hint Button + Dropdown (Gợi ý: giải tầng hiện tại / giải toàn bộ khối) */
+.hint-menu-wrap {
+  position: relative;
+}
+
+.btn-hint {
+  background: #2e2608;
+  border-color: #854d0e;
+  color: #facc15;
+}
+.btn-hint:hover:not(:disabled) {
+  background: #453a0d;
+}
+
+.hint-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: 272px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  box-shadow: var(--shadow-md);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 60;
+}
+
+.hint-menu.hidden {
+  display: none;
+}
+
+.hint-menu-item {
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  padding: 9px 11px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--ink);
+}
+.hint-menu-item:hover:not(:disabled) {
+  background: var(--bg-subtle);
+  border-color: var(--border);
+}
+.hint-menu-item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.hint-menu-title {
+  font-weight: 800;
+  font-size: 0.84rem;
+}
+
+.hint-menu-desc {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+/* Workspace Layout */
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(360px, 0.92fr);
+  gap: 16px;
+  align-items: start;
+  flex: 1;
+}
+
+.stage-column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 3D Cube Stage Card */
+.cube-stage-card {
+  background: radial-gradient(circle at 50% 42%, #1d2c4b 0%, #121b2f 72%, #0c1425 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  /* Thu nhỏ khung cho ôm sát khối Rubik (trước đây khung tràn hết cột trái).
+     Chiều cao canvas giảm ở .canvas-wrap, còn kích thước khối Rubik được
+     giữ nguyên nhờ hệ số scale trong renderer.js — xem _getCameraBasis(). */
+  width: min(100%, 540px);
+  margin-inline: auto;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+}
+
+.stage-overlay-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.status-solved {
+  background: var(--success-soft);
+  color: #4ade80;
+  border-color: #14532d;
+}
+.status-solved .status-dot {
+  background: var(--success);
+}
+
+.status-active {
+  background: var(--accent-soft);
+  color: #93c5fd;
+  border-color: #1e3a5f;
+}
+.status-active .status-dot {
+  background: var(--accent);
+}
+
+.camera-presets {
+  display: inline-flex;
+  background: rgba(8, 13, 24, 0.65);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.cam-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.cam-btn:hover {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.cam-btn.active {
+  background: var(--ink);
+  color: #0b1120;
+}
+
+.canvas-wrap {
+  width: 100%;
+  /* Trước: 410px. Giảm xuống 260px để bỏ khoảng trống thừa trên/dưới khối,
+     nhưng renderer bù scale (x1.545) nên khối Rubik vẫn to như cũ. */
+  height: 260px;
+  position: relative;
+  touch-action: none;
+  user-select: none;
+}
+
+#rubikCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.stage-hint {
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.stage-hint .sep {
+  opacity: 0.4;
+}
+
+/* Playback Bar */
+.playback-bar {
+  background: rgba(9, 14, 25, 0.92);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.playback-bar.hidden {
+  display: none;
+}
+
+.playback-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.playback-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.playback-speed {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+
+.playback-speed select {
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: 0.75rem;
+  background: var(--bg-surface);
+  color: var(--ink);
+}
+
+.icon-close {
+  border: none;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-size: 0.9rem;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+.icon-close:hover {
+  background: var(--bg-subtle);
+  color: var(--ink);
+}
+
+.playback-moves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  max-height: 76px;
+  overflow-y: auto;
+  padding: 2px 0;
+}
+
+.pb-chip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--ink-muted);
+}
+
+.pb-chip.done {
+  background: var(--success-soft);
+  border-color: #14532d;
+  color: #4ade80;
+}
+
+.pb-chip.current {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+}
+
+.playback-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.playback-counter {
+  margin-left: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+}
+
+/* Move Pad */
+.movepad-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 12px 14px;
+  box-shadow: var(--shadow-sm);
+  /* Thu gọn theo khung Rubik phía trên; các nút quay chỉ còn 30x30px */
+  width: min(100%, 540px);
+  margin-inline: auto;
+}
+
+.movepad-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.movepad-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.movepad-kbd-hint {
+  font-size: 0.74rem;
+  color: var(--ink-soft);
+}
+
+.movepad-kbd-hint kbd {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 0.7rem;
+  color: var(--ink);
+}
+
+.movepad-grid {
+  display: grid;
+  /* Mỗi nút quay đúng 30x30px, cả hàng căn giữa khung */
+  grid-template-columns: repeat(6, 30px);
+  justify-content: center;
+  gap: 6px;
+}
+
+.move-btn {
+  width: 30px;
+  height: 30px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: 8px;
+  padding: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  transition: background-color 0.12s, transform 0.08s;
+}
+
+.move-btn .face-dot {
+  width: 7px;
+  height: 7px;
+}
+
+.move-btn:hover {
+  background: #27395e;
+  border-color: #5273a5;
+}
+
+.move-btn:active {
+  transform: translateY(1px);
+}
+
+.move-prime {
+  background: #101a2c;
+}
+
+.face-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  flex-shrink: 0;
+}
+
+/* Right Guide Panel */
+.guide-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border);
+  padding: 5px;
+  gap: 5px;
+}
+
+.tab-btn {
+  border: none;
+  background: transparent;
+  padding: 9px 10px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.tab-btn.active {
+  background: var(--bg-surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.tab-content {
+  display: none;
+  padding: 14px;
+  max-height: calc(100vh - 130px);
+  overflow-y: auto;
+}
+
+.tab-content.active {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Layer Progress Strip */
+.layer-progress-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.layer-pill {
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 0.76rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.layer-pill.done {
+  background: var(--success-soft);
+  border-color: #14532d;
+}
+
+.layer-pill.active {
+  background: var(--accent-soft);
+  border-color: #3b82f6;
+}
+
+.lp-head {
+  font-weight: 700;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.lp-sub {
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+}
+
+/* Guide Step Cards */
+.guide-steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.step-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  overflow: hidden;
+  transition: border-color 0.15s;
+}
+
+.step-card.is-current {
+  border-color: #3b82f6;
+}
+
+.step-card.is-completed {
+  border-color: #14532d;
+}
+
+.step-header {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 11px 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.step-header:hover {
+  background: var(--bg-subtle);
+}
+
+.step-header-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-strong);
+  font-size: 0.76rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--ink);
+}
+
+.step-card.is-completed .step-num {
+  background: var(--success);
+  border-color: var(--success);
+  color: #ffffff;
+}
+
+.step-card.is-current .step-num {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.step-title-text {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.step-badge {
+  font-size: 0.69rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.badge-layer1 { background: #1e293b; color: #cbd5e1; }
+.badge-layer2 { background: #10301f; color: #4ade80; }
+.badge-layer3 { background: #2e2608; color: #facc15; }
+
+.step-body {
+  display: none;
+  padding: 0 13px 13px;
+  border-top: 1px solid var(--border);
+  background: #0e1626;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.step-card.open .step-body {
+  display: flex;
+  padding-top: 11px;
+}
+
+.step-goal {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+.diagrams-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.diagram-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 9px;
+}
+
+.mini-grid-svg {
+  width: 56px;
+  height: 56px;
+}
+
+.diagram-cap {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.step-tips {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.formula-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.formula-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.formula-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.formula-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.alg-chip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-strong);
+  color: var(--ink);
+  cursor: pointer;
+}
+.alg-chip:hover {
+  background: var(--accent-soft);
+  border-color: #3b82f6;
+  color: #93c5fd;
+}
+
+.demo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+/* Notation Card */
+.notation-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  background: var(--bg-subtle);
+  font-size: 0.8rem;
+}
+
+.notation-card summary {
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.notation-grid {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+
+.notation-item {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 0.77rem;
+  color: var(--ink-muted);
+}
+
+.notation-key {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  min-width: 58px;
+  color: var(--ink);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  padding: 1px 6px;
+  text-align: center;
+}
+
+/* Tab 2: Live Solver */
+.solver-summary-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 13px;
+  background: var(--bg-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.solver-summary-card.solved {
+  background: var(--success-soft);
+  border-color: #14532d;
+}
+
+.solver-headline {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 800;
+}
+
+.solver-sub {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.solver-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.solver-steps-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.solver-step-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.solver-step-item.done {
+  background: #0e1626;
+  opacity: 0.78;
+}
+
+.solver-step-item.current {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.45);
+}
+
+.ssi-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ssi-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.ssi-meta {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.ssi-meta.done {
+  color: var(--success);
+}
+
+.ssi-moves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.ssi-move-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+
+/* Dark scrollbars for scrollable panels */
+.tab-content::-webkit-scrollbar,
+.playback-moves::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.tab-content::-webkit-scrollbar-thumb,
+.playback-moves::-webkit-scrollbar-thumb {
+  background: #2c3f63;
+  border-radius: 999px;
+}
+.tab-content::-webkit-scrollbar-track,
+.playback-moves::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Responsive */
+@media (max-width: 980px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .tab-content {
+    max-height: none;
+  }
+
+  .canvas-wrap {
+    height: 230px;
+  }
+}
+
+@media (max-width: 560px) {
+  .app-shell {
+    padding: 10px 10px 20px;
+  }
+
+  .movepad-grid {
+    grid-template-columns: repeat(3, 30px);
+    justify-content: center;
+  }
+
+  .hint-menu {
+    /* Trên mobile neo cố định ở góc phải trên để không tràn màn hình */
+    position: fixed;
+    right: 10px;
+    top: 110px;
+    width: min(272px, 86vw);
+  }
+
+  .layer-progress-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .canvas-wrap {
+    height: 200px;
+  }
+}
+
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span class="bm-cell" style="background:#ef4444"></span>
+          <span class="bm-cell" style="background:#facc15"></span>
+          <span class="bm-cell" style="background:#22c55e"></span>
+          <span class="bm-cell" style="background:#3b82f6"></span>
+        </div>
+        <div>
+          <h1 class="brand-title">Rubik 3×3 Studio</h1>
+          <p class="brand-sub">Tương tác 3D trực tiếp &amp; Hướng dẫn giải từng tầng</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="stat-pill" title="Số nước đã xoay">
+          <span class="stat-label">Nước xoay</span>
+          <span id="moveCounter" class="stat-val">0</span>
+        </div>
+        <button id="btnUndo" class="btn btn-secondary" title="Hoàn tác (Phím Z)" disabled>
+          <span>↩</span> Hoàn tác
+        </button>
+        <div class="hint-menu-wrap" id="hintMenuWrap">
+          <button id="btnHint" class="btn btn-hint" aria-haspopup="true" aria-expanded="false" title="Gợi ý cách giải từ trạng thái hiện tại">
+            <span>💡</span> Gợi ý <span aria-hidden="true">▾</span>
+          </button>
+          <div id="hintMenu" class="hint-menu hidden" role="menu" aria-label="Lựa chọn gợi ý">
+            <button type="button" id="btnHintCurrentLayer" class="hint-menu-item" role="menuitem">
+              <span class="hint-menu-title">🏁 Giải tầng hiện tại</span>
+              <span id="hintCurrentLayerDesc" class="hint-menu-desc">—</span>
+            </button>
+            <button type="button" id="btnHintWholeCube" class="hint-menu-item" role="menuitem">
+              <span class="hint-menu-title">🧩 Giải toàn bộ khối</span>
+              <span id="hintWholeCubeDesc" class="hint-menu-desc">—</span>
+            </button>
+          </div>
+        </div>
+        <button id="btnScramble" class="btn btn-primary">
+          <span>🔀</span> Xáo trộn
+        </button>
+        <button id="btnReset" class="btn btn-ghost">
+          <span>↺</span> Đặt lại
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 2-Column Workspace -->
+    <main class="workspace">
+      <!-- Left: 3D Cube Stage & Controls -->
+      <section class="stage-column">
+        <div class="cube-stage-card">
+          <!-- Stage Top Overlay -->
+          <div class="stage-overlay-top">
+            <div id="statusBadge" class="status-badge status-solved">
+              <span class="status-dot"></span>
+              <span id="statusText">Đã giải hoàn chỉnh</span>
+            </div>
+
+            <div class="camera-presets" role="group" aria-label="Góc nhìn camera">
+              <button class="cam-btn active" data-yaw="-0.62" data-pitch="0.48" title="Góc chuẩn (Vàng trên, Xanh lá trước, Đỏ phải)">Góc chuẩn</button>
+              <button class="cam-btn" data-yaw="-0.55" data-pitch="-0.58" title="Nhìn xuống mặt đáy Trắng">Đáy Trắng</button>
+              <button class="cam-btn" data-yaw="2.52" data-pitch="0.48" title="Xoay ra mặt sau (Xanh dương, Cam)">Mặt sau</button>
+            </div>
+          </div>
+
+          <!-- 3D Canvas Container -->
+          <div class="canvas-wrap">
+            <canvas id="rubikCanvas" aria-label="Khối Rubik 3D tương tác"></canvas>
+          </div>
+
+          <!-- Stage Bottom Hint & Playback Bar -->
+          <div id="stageHint" class="stage-hint">
+            <span>🖱️ <strong>Kéo ô màu</strong> để xoay tầng</span>
+            <span class="sep">•</span>
+            <span><strong>Kéo nền</strong> (hoặc Shift + kéo) để xoay góc nhìn</span>
+          </div>
+
+          <div id="playbackBar" class="playback-bar hidden">
+            <div class="playback-header">
+              <span id="playbackTitle" class="playback-title">Mô phỏng bước</span>
+              <div class="playback-speed">
+                <label for="speedSelect">Tốc độ:</label>
+                <select id="speedSelect" title="Tốc độ mô phỏng — mức Chậm được đặt mặc định để dễ theo dõi từng nước xoay">
+                  <option value="1200">🐢 Cực chậm</option>
+                  <option value="800" selected>🐌 Chậm — dễ theo dõi</option>
+                  <option value="500">Vừa</option>
+                  <option value="280">Nhanh</option>
+                </select>
+                <button id="btnClosePlayback" class="icon-close" title="Đóng trình mô phỏng">✕</button>
+              </div>
+            </div>
+            <div id="playbackMoves" class="playback-moves"></div>
+            <div class="playback-controls">
+              <button id="btnStepBack" class="btn btn-sm btn-secondary">◀ Lùi</button>
+              <button id="btnPlayPause" class="btn btn-sm btn-primary">▶ Chạy tiếp</button>
+              <button id="btnStepNext" class="btn btn-sm btn-secondary">Tiếp ▶</button>
+              <span id="playbackCounter" class="playback-counter">0 / 0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tactile Move Pad -->
+        <div class="movepad-card">
+          <div class="movepad-head">
+            <span class="movepad-title">Bảng điều khiển xoay tầng</span>
+            <span class="movepad-kbd-hint">Phím tắt: <kbd>U</kbd> <kbd>D</kbd> <kbd>L</kbd> <kbd>R</kbd> <kbd>F</kbd> <kbd>B</kbd> (+ <kbd>Shift</kbd> để xoay ngược <code>'</code>)</span>
+          </div>
+          <div class="movepad-grid" id="movePad">
+            <button class="move-btn" data-move="U"><span class="face-dot" style="background:#facc15;border-color:#ca8a04"></span>U</button>
+            <button class="move-btn" data-move="R"><span class="face-dot" style="background:#ef4444"></span>R</button>
+            <button class="move-btn" data-move="F"><span class="face-dot" style="background:#22c55e"></span>F</button>
+            <button class="move-btn" data-move="D"><span class="face-dot" style="background:#f8fafc;border-color:#94a3b8"></span>D</button>
+            <button class="move-btn" data-move="L"><span class="face-dot" style="background:#f97316"></span>L</button>
+            <button class="move-btn" data-move="B"><span class="face-dot" style="background:#3b82f6"></span>B</button>
+
+            <button class="move-btn move-prime" data-move="U'"><span class="face-dot" style="background:#facc15;border-color:#ca8a04"></span>U'</button>
+            <button class="move-btn move-prime" data-move="R'"><span class="face-dot" style="background:#ef4444"></span>R'</button>
+            <button class="move-btn move-prime" data-move="F'"><span class="face-dot" style="background:#22c55e"></span>F'</button>
+            <button class="move-btn move-prime" data-move="D'"><span class="face-dot" style="background:#f8fafc;border-color:#94a3b8"></span>D'</button>
+            <button class="move-btn move-prime" data-move="L'"><span class="face-dot" style="background:#f97316"></span>L'</button>
+            <button class="move-btn move-prime" data-move="B'"><span class="face-dot" style="background:#3b82f6"></span>B'</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Layer-by-Layer Guide & Live Solver -->
+      <aside class="guide-column">
+        <div class="guide-panel">
+          <!-- Segmented Tabs -->
+          <div class="panel-tabs" role="tablist">
+            <button class="tab-btn active" data-tab="tutorial" role="tab" aria-selected="true">
+              📘 Hướng dẫn 7 bước
+            </button>
+            <button class="tab-btn" data-tab="solver" role="tab" aria-selected="false">
+              🧭 Trợ lý giải khối hiện tại
+            </button>
+          </div>
+
+          <!-- Tab 1: 7-Step Layer-by-Layer Guide -->
+          <div id="tabTutorial" class="tab-content active">
+            <div class="layer-progress-strip" id="layerProgressStrip"></div>
+            <div id="guideStepsList" class="guide-steps-list"></div>
+
+            <!-- Notation Cheat Sheet -->
+            <details class="notation-card">
+              <summary>📖 Quy ước ký hiệu xoay mặt (U, D, L, R, F, B)</summary>
+              <div id="notationList" class="notation-grid"></div>
+            </details>
+          </div>
+
+          <!-- Tab 2: Live Smart Solver for Current Cube -->
+          <div id="tabSolver" class="tab-content">
+            <div id="solverSummaryCard" class="solver-summary-card"></div>
+            <div id="solverStepsBreakdown" class="solver-steps-breakdown"></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+/* ===== cube-engine.js (gộp sẵn) ===== */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.CubeEngine = factory();
+  }
+}(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  const FACE_INFO = {
+    U: { name: 'Vàng (Trên)', short: 'Vàng', hex: '#facc15', border: '#ca8a04', textDark: true },
+    D: { name: 'Trắng (Đáy)', short: 'Trắng', hex: '#f8fafc', border: '#94a3b8', textDark: true },
+    F: { name: 'Xanh lá (Trước)', short: 'Xanh lá', hex: '#22c55e', border: '#15803d', textDark: false },
+    B: { name: 'Xanh dương (Sau)', short: 'Xanh dương', hex: '#3b82f6', border: '#1d4ed8', textDark: false },
+    R: { name: 'Đỏ (Phải)', short: 'Đỏ', hex: '#ef4444', border: '#b91c1c', textDark: false },
+    L: { name: 'Cam (Trái)', short: 'Cam', hex: '#f97316', border: '#c2410c', textDark: false }
+  };
+
+  const MOVE_DEFS = {
+    U: { axis: 'y', layer: 1, dir: -1, face: 'U' },
+    D: { axis: 'y', layer: -1, dir: 1, face: 'D' },
+    R: { axis: 'x', layer: 1, dir: -1, face: 'R' },
+    L: { axis: 'x', layer: -1, dir: 1, face: 'L' },
+    F: { axis: 'z', layer: 1, dir: -1, face: 'F' },
+    B: { axis: 'z', layer: -1, dir: 1, face: 'B' },
+    M: { axis: 'x', layer: 0, dir: 1, face: 'L' },
+    E: { axis: 'y', layer: 0, dir: 1, face: 'D' },
+    S: { axis: 'z', layer: 0, dir: -1, face: 'F' }
+  };
+
+  function createSolvedCubies() {
+    const cubies = [];
+    let id = 0;
+    for (let x = -1; x <= 1; x++) {
+      for (let y = -1; y <= 1; y++) {
+        for (let z = -1; z <= 1; z++) {
+          if (x === 0 && y === 0 && z === 0) continue;
+          cubies.push({
+            id: id++,
+            x, y, z,
+            stickers: {
+              px: x === 1 ? 'R' : null,
+              nx: x === -1 ? 'L' : null,
+              py: y === 1 ? 'U' : null,
+              ny: y === -1 ? 'D' : null,
+              pz: z === 1 ? 'F' : null,
+              nz: z === -1 ? 'B' : null
+            }
+          });
+        }
+      }
+    }
+    return cubies;
+  }
+
+  function cloneCubies(cubies) {
+    return cubies.map(c => ({
+      id: c.id,
+      x: c.x,
+      y: c.y,
+      z: c.z,
+      stickers: { ...c.stickers }
+    }));
+  }
+
+  function parseMove(moveStr) {
+    const trimmed = String(moveStr || '').trim();
+    if (!trimmed) return null;
+    const base = trimmed[0];
+    const mod = trimmed.slice(1);
+    const def = MOVE_DEFS[base];
+    if (!def) return null;
+    if (mod === "'") {
+      return { base, mod: "'", axis: def.axis, layer: def.layer, dir: -def.dir, count: 1 };
+    }
+    if (mod === '2') {
+      return { base, mod: '2', axis: def.axis, layer: def.layer, dir: def.dir, count: 2 };
+    }
+    return { base, mod: '', axis: def.axis, layer: def.layer, dir: def.dir, count: 1 };
+  }
+
+  function invertMove(moveStr) {
+    const m = parseMove(moveStr);
+    if (!m) return moveStr;
+    if (m.mod === '2') return m.base + '2';
+    if (m.mod === "'") return m.base;
+    return m.base + "'";
+  }
+
+  function rotateCubie90(c, axis, dir) {
+    // dir = +1 means +90 deg (CCW looking from +axis)
+    // dir = -1 means -90 deg (CW looking from +axis)
+    const s = c.stickers;
+    if (axis === 'x') {
+      if (dir === -1) {
+        // (x, y, z) -> (x, z, -y)
+        const ny = c.z;
+        const nz = -c.y;
+        c.y = ny;
+        c.z = nz;
+        c.stickers = {
+          px: s.px, nx: s.nx,
+          py: s.pz, pz: s.ny, ny: s.nz, nz: s.py
+        };
+      } else {
+        // (x, y, z) -> (x, -z, y)
+        const ny = -c.z;
+        const nz = c.y;
+        c.y = ny;
+        c.z = nz;
+        c.stickers = {
+          px: s.px, nx: s.nx,
+          py: s.nz, nz: s.ny, ny: s.pz, pz: s.py
+        };
+      }
+    } else if (axis === 'y') {
+      if (dir === -1) {
+        // (x, y, z) -> (-z, y, x)
+        const nx = -c.z;
+        const nz = c.x;
+        c.x = nx;
+        c.z = nz;
+        c.stickers = {
+          py: s.py, ny: s.ny,
+          nx: s.pz, pz: s.px, px: s.nz, nz: s.nx
+        };
+      } else {
+        // (x, y, z) -> (z, y, -x)
+        const nx = c.z;
+        const nz = -c.x;
+        c.x = nx;
+        c.z = nz;
+        c.stickers = {
+          py: s.py, ny: s.ny,
+          px: s.pz, pz: s.nx, nx: s.nz, nz: s.px
+        };
+      }
+    } else if (axis === 'z') {
+      if (dir === -1) {
+        // (x, y, z) -> (y, -x, z)
+        const nx = c.y;
+        const ny = -c.x;
+        c.x = nx;
+        c.y = ny;
+        c.stickers = {
+          pz: s.pz, nz: s.nz,
+          px: s.py, py: s.nx, nx: s.ny, ny: s.px
+        };
+      } else {
+        // (x, y, z) -> (-y, x, z)
+        const nx = -c.y;
+        const ny = c.x;
+        c.x = nx;
+        c.y = ny;
+        c.stickers = {
+          pz: s.pz, nz: s.nz,
+          nx: s.py, py: s.px, px: s.ny, ny: s.nx
+        };
+      }
+    }
+  }
+
+  function applyMove(cubies, moveStr) {
+    const m = parseMove(moveStr);
+    if (!m) return cubies;
+    for (let step = 0; step < m.count; step++) {
+      for (let i = 0; i < cubies.length; i++) {
+        const c = cubies[i];
+        if (c[m.axis] === m.layer) {
+          rotateCubie90(c, m.axis, m.dir);
+        }
+      }
+    }
+    return cubies;
+  }
+
+  function applyMoves(cubies, moves) {
+    const list = Array.isArray(moves) ? moves : String(moves).trim().split(/\s+/).filter(Boolean);
+    for (const mv of list) {
+      applyMove(cubies, mv);
+    }
+    return cubies;
+  }
+
+  function isSolved(cubies) {
+    // Solved if each of the 6 faces has uniform color on all 9 stickers
+    const faceColors = { px: null, nx: null, py: null, ny: null, pz: null, nz: null };
+    for (const c of cubies) {
+      for (const k of ['px', 'nx', 'py', 'ny', 'pz', 'nz']) {
+        const col = c.stickers[k];
+        if (col) {
+          if (faceColors[k] === null) faceColors[k] = col;
+          else if (faceColors[k] !== col) return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  function isCanonicalSolved(cubies) {
+    for (const c of cubies) {
+      if (c.x === 1 && c.stickers.px !== 'R') return false;
+      if (c.x === -1 && c.stickers.nx !== 'L') return false;
+      if (c.y === 1 && c.stickers.py !== 'U') return false;
+      if (c.y === -1 && c.stickers.ny !== 'D') return false;
+      if (c.z === 1 && c.stickers.pz !== 'F') return false;
+      if (c.z === -1 && c.stickers.nz !== 'B') return false;
+    }
+    return true;
+  }
+
+  function generateScramble(length = 20) {
+    const faces = ['U', 'D', 'L', 'R', 'F', 'B'];
+    const axisOf = { U: 'y', D: 'y', L: 'x', R: 'x', F: 'z', B: 'z' };
+    const mods = ['', "'", '2'];
+    const result = [];
+    let lastFace = null;
+    let secondLastFace = null;
+
+    for (let i = 0; i < length; i++) {
+      const candidates = faces.filter(f => {
+        if (f === lastFace) return false;
+        if (secondLastFace && axisOf[f] === axisOf[lastFace] && f === secondLastFace) return false;
+        return true;
+      });
+      const f = candidates[Math.floor(Math.random() * candidates.length)];
+      const mod = mods[Math.floor(Math.random() * mods.length)];
+      result.push(f + mod);
+      secondLastFace = lastFace;
+      lastFace = f;
+    }
+    return result;
+  }
+
+  function simplifyMoves(moves) {
+    const axisOf = { U: 'y', D: 'y', L: 'x', R: 'x', F: 'z', B: 'z' };
+    const powerOf = m => (m.endsWith('2') ? 2 : m.endsWith("'") ? 3 : 1);
+    const makeMove = (base, p) => {
+      const mod = ((p % 4) + 4) % 4;
+      if (mod === 0) return null;
+      if (mod === 1) return base;
+      if (mod === 2) return base + '2';
+      return base + "'";
+    };
+
+    const stack = [];
+    for (const raw of moves) {
+      const m = parseMove(raw);
+      if (!m) continue;
+      if (!axisOf[m.base]) {
+        stack.push(m.base + m.mod);
+        continue;
+      }
+      const p = powerOf(m.base + m.mod);
+      if (stack.length > 0 && stack[stack.length - 1][0] === m.base) {
+        const prev = stack.pop();
+        const combined = makeMove(m.base, powerOf(prev) + p);
+        if (combined) stack.push(combined);
+      } else if (
+        stack.length > 1 &&
+        axisOf[stack[stack.length - 1][0]] === axisOf[m.base] &&
+        stack[stack.length - 2][0] === m.base
+      ) {
+        const mid = stack.pop();
+        const prev = stack.pop();
+        const combined = makeMove(m.base, powerOf(prev) + p);
+        if (combined) stack.push(combined);
+        stack.push(mid);
+      } else {
+        stack.push(m.base + m.mod);
+      }
+    }
+    return stack;
+  }
+
+  function expandHalfTurns(moves) {
+    const out = [];
+    for (const raw of moves) {
+      const m = parseMove(raw);
+      if (!m) continue;
+      if (m.mod === '2') {
+        out.push(m.base, m.base);
+      } else {
+        out.push(m.base + m.mod);
+      }
+    }
+    return out;
+  }
+
+  return {
+    FACE_INFO,
+    MOVE_DEFS,
+    createSolvedCubies,
+    cloneCubies,
+    parseMove,
+    invertMove,
+    applyMove,
+    applyMoves,
+    isSolved,
+    isCanonicalSolved,
+    generateScramble,
+    simplifyMoves,
+    expandHalfTurns
+  };
+}));
+
+</script>
+  <script>
+/* ===== solver.js (gộp sẵn) ===== */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory(require('./cube-engine.js'));
+  } else {
+    root.CubeSolver = factory(root.CubeEngine);
+  }
+}(typeof self !== 'undefined' ? self : this, function (Engine) {
+  'use strict';
+
+  const SLOT_VEC = {
+    R: [1, 0, 0], L: [-1, 0, 0],
+    U: [0, 1, 0], D: [0, -1, 0],
+    F: [0, 0, 1], B: [0, 0, -1]
+  };
+  const SLOT_KEY = {
+    R: 'px', L: 'nx', U: 'py', D: 'ny', F: 'pz', B: 'nz'
+  };
+
+  function vecToFace(v) {
+    if (v[0] === 1) return 'R';
+    if (v[0] === -1) return 'L';
+    if (v[1] === 1) return 'U';
+    if (v[1] === -1) return 'D';
+    if (v[2] === 1) return 'F';
+    return 'B';
+  }
+
+  // Extract rigid center mapping from physical cubies -> virtual canonical space
+  // Virtual canonical has: D=White('D'), U=Yellow('U'), F=Green('F'), R=Red('R'), B=Blue('B'), L=Orange('L')
+  function getCenterFrame(cubies) {
+    const centerPosOfColor = {};
+    for (const c of cubies) {
+      const absSum = Math.abs(c.x) + Math.abs(c.y) + Math.abs(c.z);
+      if (absSum !== 1) continue;
+      const physFace = vecToFace([c.x, c.y, c.z]);
+      const col = c.stickers[SLOT_KEY[physFace]];
+      centerPosOfColor[col] = { physFace, vec: [c.x, c.y, c.z] };
+    }
+
+    const v2p = {};
+    const p2v = {};
+    for (const vCol of ['U', 'D', 'F', 'B', 'R', 'L']) {
+      const pFace = centerPosOfColor[vCol].physFace;
+      v2p[vCol] = pFace;
+      p2v[pFace] = vCol;
+    }
+
+    // Build virtual cubies where physical vec p = c[0]*vx + c[1]*vy + c[2]*vz
+    // Actually: virtual axis +X is where Red('R') center lives in physical space: eX = centerPosOfColor['R'].vec
+    // virtual axis +Y is eY = centerPosOfColor['U'].vec
+    // virtual axis +Z is eZ = centerPosOfColor['F'].vec
+    const eX = centerPosOfColor.R.vec;
+    const eY = centerPosOfColor.U.vec;
+    const eZ = centerPosOfColor.F.vec;
+
+    const toVirtualVec = (pv) => [
+      pv[0] * eX[0] + pv[1] * eX[1] + pv[2] * eX[2],
+      pv[0] * eY[0] + pv[1] * eY[1] + pv[2] * eY[2],
+      pv[0] * eZ[0] + pv[1] * eZ[1] + pv[2] * eZ[2]
+    ];
+
+    const vCubies = cubies.map(c => {
+      const nv = toVirtualVec([c.x, c.y, c.z]);
+      const nStickers = { px: null, nx: null, py: null, ny: null, pz: null, nz: null };
+      for (const pFace of ['R', 'L', 'U', 'D', 'F', 'B']) {
+        const col = c.stickers[SLOT_KEY[pFace]];
+        if (!col) continue;
+        const vVec = toVirtualVec(SLOT_VEC[pFace]);
+        const vFace = vecToFace(vVec);
+        nStickers[SLOT_KEY[vFace]] = col;
+      }
+      return { id: c.id, x: nv[0], y: nv[1], z: nv[2], stickers: nStickers };
+    });
+
+    return { vCubies, v2p, p2v };
+  }
+
+  // Rotate a face letter around Y by k * 90 deg CW looking from above?
+  // Let's use y' direction: F -> R -> B -> L -> F (counter-clockwise looking from above = moving around cube rightwards)
+  const CYCLE_FRBL = ['F', 'R', 'B', 'L'];
+  function rotFaceY(face, k) {
+    const idx = CYCLE_FRBL.indexOf(face);
+    if (idx === -1) return face;
+    return CYCLE_FRBL[((idx + k) % 4 + 4) % 4];
+  }
+
+  function rotAlgY(algMoves, k) {
+    return algMoves.map(mv => {
+      const base = mv[0];
+      const mod = mv.slice(1);
+      return rotFaceY(base, k) + mod;
+    });
+  }
+
+  function findEdge(cubies, c1, c2) {
+    for (const c of cubies) {
+      if (Math.abs(c.x) + Math.abs(c.y) + Math.abs(c.z) !== 2) continue;
+      const cols = Object.values(c.stickers).filter(Boolean);
+      if (cols.includes(c1) && cols.includes(c2)) return c;
+    }
+    return null;
+  }
+
+  function findCorner(cubies, c1, c2, c3) {
+    for (const c of cubies) {
+      if (Math.abs(c.x) + Math.abs(c.y) + Math.abs(c.z) !== 3) continue;
+      const cols = Object.values(c.stickers).filter(Boolean);
+      if (cols.includes(c1) && cols.includes(c2) && cols.includes(c3)) return c;
+    }
+    return null;
+  }
+
+  function stickerAt(c, face) {
+    return c.stickers[SLOT_KEY[face]];
+  }
+
+  function isEdgeSolved(cubies, faceA, faceB) {
+    const e = findEdge(cubies, faceA, faceB);
+    if (!e) return false;
+    const va = SLOT_VEC[faceA];
+    const vb = SLOT_VEC[faceB];
+    return (
+      e.x === va[0] + vb[0] &&
+      e.y === va[1] + vb[1] &&
+      e.z === va[2] + vb[2] &&
+      stickerAt(e, faceA) === faceA &&
+      stickerAt(e, faceB) === faceB
+    );
+  }
+
+  function isCornerSolved(cubies, f1, f2, f3) {
+    const c = findCorner(cubies, f1, f2, f3);
+    if (!c) return false;
+    const v1 = SLOT_VEC[f1], v2 = SLOT_VEC[f2], v3 = SLOT_VEC[f3];
+    return (
+      c.x === v1[0] + v2[0] + v3[0] &&
+      c.y === v1[1] + v2[1] + v3[1] &&
+      c.z === v1[2] + v2[2] + v3[2] &&
+      stickerAt(c, f1) === f1 &&
+      stickerAt(c, f2) === f2 &&
+      stickerAt(c, f3) === f3
+    );
+  }
+
+  // Evaluate progress on virtual cubies (Steps 1..7)
+  function evaluateProgress(vCubies) {
+    const crossFaces = ['F', 'R', 'B', 'L'];
+    const crossDone = crossFaces.filter(f => isEdgeSolved(vCubies, 'D', f)).length;
+
+    const cornerTriples = [
+      ['D', 'F', 'R'],
+      ['D', 'R', 'B'],
+      ['D', 'B', 'L'],
+      ['D', 'L', 'F']
+    ];
+    const corners1Done = cornerTriples.filter(t => isCornerSolved(vCubies, t[0], t[1], t[2])).length;
+
+    const midEdges = [
+      ['F', 'R'],
+      ['R', 'B'],
+      ['B', 'L'],
+      ['L', 'F']
+    ];
+    const midDone = midEdges.filter(e => isEdgeSolved(vCubies, e[0], e[1])).length;
+
+    // Step 4: Yellow cross (U stickers on 4 top edges)
+    const uEdges = vCubies.filter(c => c.y === 1 && Math.abs(c.x) + Math.abs(c.z) === 1);
+    const yellowEdgeCount = uEdges.filter(c => c.stickers.py === 'U').length;
+
+    // Step 5: Top edges aligned with side centers
+    const topEdgesAligned = crossFaces.filter(f => isEdgeSolved(vCubies, 'U', f)).length;
+
+    // Step 6: Top corners in right position (ignoring twist)
+    const topCornerTriples = [
+      ['U', 'F', 'R'],
+      ['U', 'R', 'B'],
+      ['U', 'B', 'L'],
+      ['U', 'L', 'F']
+    ];
+    const topCornersPos = topCornerTriples.filter(([u, f1, f2]) => {
+      const target = findCorner(vCubies, u, f1, f2);
+      const v1 = SLOT_VEC[u], v2 = SLOT_VEC[f1], v3 = SLOT_VEC[f2];
+      return target &&
+        target.x === v1[0] + v2[0] + v3[0] &&
+        target.y === v1[1] + v2[1] + v3[1] &&
+        target.z === v1[2] + v2[2] + v3[2];
+    }).length;
+
+    // Step 7: Top corners fully solved
+    const topCornersSolved = topCornerTriples.filter(t => isCornerSolved(vCubies, t[0], t[1], t[2])).length;
+
+    const stepsCompleted = {
+      1: crossDone === 4,
+      2: crossDone === 4 && corners1Done === 4,
+      3: crossDone === 4 && corners1Done === 4 && midDone === 4,
+      4: crossDone === 4 && corners1Done === 4 && midDone === 4 && yellowEdgeCount === 4,
+      5: crossDone === 4 && corners1Done === 4 && midDone === 4 && yellowEdgeCount === 4 && topEdgesAligned === 4,
+      6: crossDone === 4 && corners1Done === 4 && midDone === 4 && yellowEdgeCount === 4 && topEdgesAligned === 4 && topCornersPos === 4,
+      7: Engine.isCanonicalSolved(vCubies)
+    };
+
+    let currentStep = 7;
+    if (!stepsCompleted[1]) currentStep = 1;
+    else if (!stepsCompleted[2]) currentStep = 2;
+    else if (!stepsCompleted[3]) currentStep = 3;
+    else if (!stepsCompleted[4]) currentStep = 4;
+    else if (!stepsCompleted[5]) currentStep = 5;
+    else if (!stepsCompleted[6]) currentStep = 6;
+    else if (!stepsCompleted[7]) currentStep = 7;
+
+    return {
+      currentStep,
+      solved: stepsCompleted[7],
+      stepsCompleted,
+      counts: {
+        crossDone,
+        corners1Done,
+        midDone,
+        yellowEdgeCount,
+        topEdgesAligned,
+        topCornersPos,
+        topCornersSolved
+      }
+    };
+  }
+
+  function runAndRecord(state, moves, outList) {
+    for (const mv of moves) {
+      Engine.applyMove(state, mv);
+      outList.push(mv);
+    }
+  }
+
+  // Helper: rotate U until predicate holds on vCubies
+  function alignU(state, outList, predicate) {
+    for (let i = 0; i < 4; i++) {
+      if (predicate(state)) return true;
+      runAndRecord(state, ['U'], outList);
+    }
+    return false;
+  }
+
+  function solveVirtualLBL(initialVCubies) {
+    const state = Engine.cloneCubies(initialVCubies);
+    const stepBuckets = [
+      { step: 1, title: 'Bước 1: Chữ thập Trắng (Tầng 1)', moves: [] },
+      { step: 2, title: 'Bước 2: 4 góc Trắng (Hoàn thành Tầng 1)', moves: [] },
+      { step: 3, title: 'Bước 3: 4 cạnh Tầng 2', moves: [] },
+      { step: 4, title: 'Bước 4: Chữ thập Vàng (Tầng 3)', moves: [] },
+      { step: 5, title: 'Bước 5: Khớp màu cạnh chữ thập Vàng', moves: [] },
+      { step: 6, title: 'Bước 6: Đưa 4 góc Vàng về đúng vị trí', moves: [] },
+      { step: 7, title: 'Bước 7: Lật góc Vàng hoàn thành', moves: [] }
+    ];
+
+    // --- STEP 1: WHITE CROSS ---
+    {
+      const out = stepBuckets[0].moves;
+      for (let k = 0; k < 4; k++) {
+        const targetFace = rotFaceY('F', k);
+        if (isEdgeSolved(state, 'D', targetFace)) continue;
+
+        let e = findEdge(state, 'D', targetFace);
+        // If edge is in D layer (not solved), bring to U layer without breaking already-solved D edges
+        if (e.y === -1) {
+          const curFace = vecToFace([e.x, 0, e.z]);
+          runAndRecord(state, [curFace + '2'], out);
+          e = findEdge(state, 'D', targetFace);
+        } else if (e.y === 0) {
+          // Middle layer: find which side faces have this edge, pop it up safely without breaking solved D edges
+          // Note: e has x in {-1,1}, z in {-1,1}. Determine which side slot kSlot it sits in (FR=0, RB=1, BL=2, LF=3)
+          let kSlot = 0;
+          if (e.x === 1 && e.z === 1) kSlot = 0;       // FR
+          else if (e.x === 1 && e.z === -1) kSlot = 1; // RB
+          else if (e.x === -1 && e.z === -1) kSlot = 2;// BL
+          else kSlot = 3;                              // LF
+          // Pop out using right face of kSlot: R_k U R_k' (or F_k' U' F_k)
+          const rFace = rotFaceY('R', kSlot);
+          const fFace = rotFaceY('F', kSlot);
+          // Check if D-rFace is already solved; if so restore it with rFace' after U
+          runAndRecord(state, [rFace, 'U', rFace + "'"], out);
+          e = findEdge(state, 'D', targetFace);
+          // If still in y=0 (shouldn't happen), fallback
+          if (e.y === 0) {
+            runAndRecord(state, [fFace + "'", 'U', fFace], out);
+            e = findEdge(state, 'D', targetFace);
+          }
+        }
+
+        // Now edge is in U layer (y === 1). Rotate U so it's above targetFace
+        alignU(state, out, (st) => {
+          const ed = findEdge(st, 'D', targetFace);
+          const tv = SLOT_VEC[targetFace];
+          return ed.x === tv[0] && ed.z === tv[2];
+        });
+
+        e = findEdge(state, 'D', targetFace);
+        if (stickerAt(e, 'U') === 'D') {
+          runAndRecord(state, [targetFace + '2'], out);
+        } else {
+          // White faces targetFace: do U' R_k' F_k R_k (Wait: preserves D-R_k!)
+          runAndRecord(state, rotAlgY(["U'", "R'", 'F', 'R'], k), out);
+        }
+      }
+    }
+
+    // --- STEP 2: WHITE CORNERS ---
+    {
+      const out = stepBuckets[1].moves;
+      for (let k = 0; k < 4; k++) {
+        const fFace = rotFaceY('F', k);
+        const rFace = rotFaceY('R', k);
+        if (isCornerSolved(state, 'D', fFace, rFace)) continue;
+
+        let c = findCorner(state, 'D', fFace, rFace);
+        if (c.y === -1) {
+          // Determine which D corner slot kSlot it sits in
+          let kSlot = 0;
+          if (c.x === 1 && c.z === 1) kSlot = 0;        // DFR
+          else if (c.x === 1 && c.z === -1) kSlot = 1;  // DRB
+          else if (c.x === -1 && c.z === -1) kSlot = 2; // DBL
+          else kSlot = 3;                               // DLF
+          runAndRecord(state, rotAlgY(['R', 'U', "R'"], kSlot), out);
+        }
+
+        // Align above DFR_k (i.e. UFR_k)
+        const tvF = SLOT_VEC[fFace];
+        const tvR = SLOT_VEC[rFace];
+        alignU(state, out, (st) => {
+          const cr = findCorner(st, 'D', fFace, rFace);
+          return cr.x === tvF[0] + tvR[0] && cr.z === tvF[2] + tvR[2];
+        });
+
+        // Apply R U R' U' rotated by k up to 5 times
+        const sexy = rotAlgY(['R', 'U', "R'", "U'"], k);
+        for (let rep = 0; rep < 5; rep++) {
+          if (isCornerSolved(state, 'D', fFace, rFace)) break;
+          runAndRecord(state, sexy, out);
+        }
+      }
+    }
+
+    // --- STEP 3: MIDDLE LAYER EDGES ---
+    {
+      const out = stepBuckets[2].moves;
+      for (let k = 0; k < 4; k++) {
+        const fFace = rotFaceY('F', k);
+        const rFace = rotFaceY('R', k);
+        if (isEdgeSolved(state, fFace, rFace)) continue;
+
+        let e = findEdge(state, fFace, rFace);
+        if (e.y === 0) {
+          let kSlot = 0;
+          if (e.x === 1 && e.z === 1) kSlot = 0;
+          else if (e.x === 1 && e.z === -1) kSlot = 1;
+          else if (e.x === -1 && e.z === -1) kSlot = 2;
+          else kSlot = 3;
+          runAndRecord(state, rotAlgY(['U', 'R', "U'", "R'", "U'", "F'", 'U', 'F'], kSlot), out);
+          e = findEdge(state, fFace, rFace);
+        }
+
+        // Now e is in U layer. Which color is on the side vs on U?
+        // Rotate U until e's side color matches its center face!
+        const topColor = stickerAt(e, 'U');
+        const sideColor = topColor === fFace ? rFace : fFace;
+        const sideIdx = CYCLE_FRBL.indexOf(sideColor);
+        const sideVec = SLOT_VEC[sideColor];
+
+        alignU(state, out, (st) => {
+          const ed = findEdge(st, fFace, rFace);
+          return ed.x === sideVec[0] && ed.z === sideVec[2];
+        });
+
+        // Now edge is at U + sideColor, with sideColor facing sideColor!
+        // Determine if topColor is to the Right (sideIdx + 1) or Left (sideIdx - 1)
+        const rightOfSide = rotFaceY('R', sideIdx);
+        if (topColor === rightOfSide) {
+          runAndRecord(state, rotAlgY(['U', 'R', "U'", "R'", "U'", "F'", 'U', 'F'], sideIdx), out);
+        } else {
+          runAndRecord(state, rotAlgY(["U'", "L'", 'U', 'L', 'U', 'F', "U'", "F'"], sideIdx), out);
+        }
+      }
+    }
+
+    // --- STEP 4: YELLOW CROSS ---
+    {
+      const out = stepBuckets[3].moves;
+      const fRURUF = ['F', 'R', 'U', "R'", "U'", "F'"];
+      for (let guard = 0; guard < 4; guard++) {
+        const uf = stickerAt(findEdgeByPos(state, 0, 1, 1), 'U') === 'U';
+        const ur = stickerAt(findEdgeByPos(state, 1, 1, 0), 'U') === 'U';
+        const ub = stickerAt(findEdgeByPos(state, 0, 1, -1), 'U') === 'U';
+        const ul = stickerAt(findEdgeByPos(state, -1, 1, 0), 'U') === 'U';
+        const count = [uf, ur, ub, ul].filter(Boolean).length;
+        if (count === 4) break;
+        if (count === 0) {
+          runAndRecord(state, fRURUF, out);
+        } else if (count === 2) {
+          if ((ul && ur) || (uf && ub)) {
+            // Line: align horizontally at UL and UR
+            if (uf && ub) runAndRecord(state, ['U'], out);
+            runAndRecord(state, fRURUF, out);
+          } else {
+            // L-shape: put at UL and UB (9 and 12 o'clock)
+            alignU(state, out, (st) => {
+              const a = stickerAt(findEdgeByPos(st, -1, 1, 0), 'U') === 'U';
+              const b = stickerAt(findEdgeByPos(st, 0, 1, -1), 'U') === 'U';
+              return a && b;
+            });
+            runAndRecord(state, fRURUF, out);
+          }
+        }
+      }
+    }
+
+    // --- STEP 5: ALIGN YELLOW CROSS EDGES ---
+    {
+      const out = stepBuckets[4].moves;
+      const faces = ['F', 'R', 'B', 'L'];
+      const countAligned = (st) => faces.filter(f => isEdgeSolved(st, 'U', f));
+
+      // First align U to maximize matches
+      let bestU = 0;
+      let bestMatches = [];
+      for (let u = 0; u < 4; u++) {
+        const test = Engine.cloneCubies(state);
+        for (let i = 0; i < u; i++) Engine.applyMove(test, 'U');
+        const m = countAligned(test);
+        if (m.length > bestMatches.length) {
+          bestMatches = m;
+          bestU = u;
+        }
+      }
+      for (let i = 0; i < bestU; i++) runAndRecord(state, ['U'], out);
+
+      if (bestMatches.length < 4) {
+        // Check if opposite (e.g. F&B or R&L) -> apply Sune once to turn into adjacent!
+        const matches = countAligned(state);
+        if (
+          matches.length === 2 &&
+          ((matches.includes('F') && matches.includes('B')) ||
+            (matches.includes('R') && matches.includes('L')))
+        ) {
+          runAndRecord(state, ['R', 'U', "R'", 'U', 'R', 'U', 'U', "R'"], out);
+          // Re-align U to get 2 adjacent matches
+          for (let u = 0; u < 4; u++) {
+            const m = countAligned(state);
+            if (m.length >= 2) break;
+            runAndRecord(state, ['U'], out);
+          }
+        }
+
+        // Now 2 adjacent (or 4) match!
+        // Find k so that rotFaceY('R', k) and rotFaceY('B', k) are the two matching edges!
+        // Wait: let's check if Sune at k fixes B_k and R_k or L_k and B_k. Let's handle both or test!
+        const nowMatches = countAligned(state);
+        if (nowMatches.length < 4) {
+          // Try k=0..3 with Sune + U until all 4 align
+          for (let attempt = 0; attempt < 4; attempt++) {
+            const m = countAligned(state);
+            if (m.length === 4) break;
+            // Pick k where B_k and R_k match? Let's test on clone which k solves it in 1 Sune + U!
+            let solvedK = -1;
+            for (let k = 0; k < 4; k++) {
+              const test = Engine.cloneCubies(state);
+              Engine.applyMoves(test, rotAlgY(['R', 'U', "R'", 'U', 'R', 'U', 'U', "R'"], k));
+              for (let u = 0; u < 4; u++) {
+                if (countAligned(test).length === 4) {
+                  solvedK = k;
+                  break;
+                }
+                Engine.applyMove(test, 'U');
+              }
+              if (solvedK !== -1) break;
+            }
+            const useK = solvedK !== -1 ? solvedK : 0;
+            runAndRecord(state, rotAlgY(['R', 'U', "R'", 'U', 'R', 'U', 'U', "R'"], useK), out);
+            alignU(state, out, (st) => countAligned(st).length === 4 || countAligned(st).length >= 2);
+          }
+        }
+      }
+    }
+
+    // --- STEP 6: PERMUTE YELLOW CORNERS ---
+    {
+      const out = stepBuckets[5].moves;
+      const topCornerTriples = [
+        ['U', 'F', 'R'], // k=0 (UFR)
+        ['U', 'R', 'B'], // k=1 (URB)
+        ['U', 'B', 'L'], // k=2 (UBL)
+        ['U', 'L', 'F']  // k=3 (ULF)
+      ];
+      const cornerInRightSpot = (st, k) => {
+        const [u, f1, f2] = topCornerTriples[k];
+        const c = findCorner(st, u, f1, f2);
+        const v1 = SLOT_VEC[u], v2 = SLOT_VEC[f1], v3 = SLOT_VEC[f2];
+        return c.x === v1[0] + v2[0] + v3[0] &&
+               c.y === v1[1] + v2[1] + v3[1] &&
+               c.z === v1[2] + v2[2] + v3[2];
+      };
+      const getFixedCorners = (st) => [0, 1, 2, 3].filter(k => cornerInRightSpot(st, k));
+
+      for (let guard = 0; guard < 4; guard++) {
+        const fixed = getFixedCorners(state);
+        if (fixed.length === 4) break;
+        const k = fixed.length > 0 ? fixed[0] : 0;
+        // Niklas keeping UFR_k fixed: U R_k U' L_k' U R_k' U' L_k
+        runAndRecord(state, rotAlgY(['U', 'R', "U'", "L'", 'U', "R'", "U'", 'L'], k), out);
+      }
+    }
+
+    // --- STEP 7: ORIENT YELLOW CORNERS ---
+    {
+      const out = stepBuckets[6].moves;
+      const rdrd = ["R'", "D'", 'R', 'D'];
+      const ufrPos = (st) => {
+        for (const c of st) {
+          if (c.x === 1 && c.y === 1 && c.z === 1) return c;
+        }
+        return null;
+      };
+      const hasUnorientedTopCorner = (st) =>
+        st.some(c => c.y === 1 && Math.abs(c.x) + Math.abs(c.z) === 2 && c.stickers.py !== 'U');
+
+      let safety = 0;
+      while (hasUnorientedTopCorner(state) && safety < 8) {
+        safety++;
+        alignU(state, out, (st) => ufrPos(st).stickers.py !== 'U');
+        for (let rep = 0; rep < 5; rep++) {
+          if (ufrPos(state).stickers.py === 'U') break;
+          runAndRecord(state, rdrd, out);
+        }
+      }
+
+      // Final U alignment
+      alignU(state, out, (st) => isEdgeSolved(st, 'U', 'F'));
+    }
+
+    // Simplify each step's move list cleanly (combine e.g. U U -> U2, R R' -> nothing)
+    for (const b of stepBuckets) {
+      b.moves = Engine.simplifyMoves(b.moves);
+    }
+
+    return stepBuckets;
+  }
+
+  function findEdgeByPos(cubies, x, y, z) {
+    for (const c of cubies) {
+      if (c.x === x && c.y === y && c.z === z) return c;
+    }
+    return null;
+  }
+
+  function solvePhysicalLBL(physicalCubies) {
+    const { vCubies, v2p } = getCenterFrame(physicalCubies);
+    const progress = evaluateProgress(vCubies);
+    const vSteps = solveVirtualLBL(vCubies);
+
+    // Map virtual moves back to physical faces!
+    const physSteps = vSteps.map(bucket => ({
+      step: bucket.step,
+      title: bucket.title,
+      moves: bucket.moves.map(mv => {
+        const base = mv[0];
+        const mod = mv.slice(1);
+        return (v2p[base] || base) + mod;
+      })
+    }));
+
+    const allMoves = physSteps.flatMap(s => s.moves);
+
+    return {
+      progress,
+      steps: physSteps,
+      allMoves,
+      totalMoves: allMoves.length,
+      centerFrame: v2p
+    };
+  }
+
+  return {
+    getCenterFrame,
+    evaluateProgress,
+    solvePhysicalLBL
+  };
+}));
+
+</script>
+  <script>
+/* ===== renderer.js (gộp sẵn) ===== */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory(require('./cube-engine.js'));
+  } else {
+    root.CubeRenderer = factory(root.CubeEngine);
+  }
+}(typeof self !== 'undefined' ? self : this, function (Engine) {
+  'use strict';
+
+  const SUBCUBE_HALF = 0.47;
+  const STICKER_HALF = 0.39;
+  const STICKER_OFFSET = 0.474;
+  const STICKER_RADIUS = 0.085;
+
+  const FACE_QUADS = [
+    { key: 'px', normal: [1, 0, 0], u: [0, 0, -1], v: [0, 1, 0] },
+    { key: 'nx', normal: [-1, 0, 0], u: [0, 0, 1], v: [0, 1, 0] },
+    { key: 'py', normal: [0, 1, 0], u: [1, 0, 0], v: [0, 0, -1] },
+    { key: 'ny', normal: [0, -1, 0], u: [1, 0, 0], v: [0, 0, 1] },
+    { key: 'pz', normal: [0, 0, 1], u: [1, 0, 0], v: [0, 1, 0] },
+    { key: 'nz', normal: [0, 0, -1], u: [-1, 0, 0], v: [0, 1, 0] }
+  ];
+
+  // Map (axis, layer, dir) back to standard notation string
+  function vecMoveToNotation(axis, layer, dir) {
+    for (const [name, def] of Object.entries(Engine.MOVE_DEFS)) {
+      if (def.axis === axis && def.layer === layer) {
+        if (def.dir === dir) return name;
+        if (def.dir === -dir) return name + "'";
+      }
+    }
+    return null;
+  }
+
+  function dot(a, b) {
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  }
+
+  function cross(a, b) {
+    return [
+      a[1] * b[2] - a[2] * b[1],
+      a[2] * b[0] - a[0] * b[2],
+      a[0] * b[1] - a[1] * b[0]
+    ];
+  }
+
+  function norm(a) {
+    const l = Math.hypot(a[0], a[1], a[2]) || 1;
+    return [a[0] / l, a[1] / l, a[2] / l];
+  }
+
+  function rotateVecAxisAngle(v, axis, angle) {
+    const c = Math.cos(angle);
+    const s = Math.sin(angle);
+    const [x, y, z] = v;
+    if (axis === 'x') return [x, y * c - z * s, y * s + z * c];
+    if (axis === 'y') return [x * c + z * s, y, -x * s + z * c];
+    return [x * c - y * s, x * s + y * c, z];
+  }
+
+  function shadeHex(hex, factor) {
+    const num = parseInt(hex.slice(1), 16);
+    const r = Math.min(255, Math.max(0, Math.round(((num >> 16) & 255) * factor)));
+    const g = Math.min(255, Math.max(0, Math.round(((num >> 8) & 255) * factor)));
+    const b = Math.min(255, Math.max(0, Math.round((num & 255) * factor)));
+    return `rgb(${r},${g},${b})`;
+  }
+
+  class RubikCanvasRenderer {
+    constructor(canvas, options = {}) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext('2d');
+      this.onSwipeMove = options.onSwipeMove || (() => {});
+      this.cubies = options.cubies || Engine.createSolvedCubies();
+
+      // Orbit camera angles
+      this.yaw = -0.62;
+      this.pitch = 0.48;
+      this.targetYaw = this.yaw;
+      this.targetPitch = this.pitch;
+      this.camDist = 9.4;
+
+      // Active slice animation
+      this.anim = null; // { axis, layer, dir, angle, targetAngle, startTime, duration, onDone }
+      this.hoverHit = null;
+
+      // Drag interaction state
+      this.dragState = null;
+
+      this._resizeObserver = null;
+      this._rafId = null;
+      this._bindEvents();
+      this.resize();
+      this._startLoop();
+    }
+
+    setCubies(cubies) {
+      this.cubies = cubies;
+    }
+
+    setCameraPreset(yaw, pitch) {
+      this.targetYaw = yaw;
+      this.targetPitch = pitch;
+    }
+
+    animateMove(moveStr, duration = 210) {
+      const m = Engine.parseMove(moveStr);
+      if (!m) return Promise.resolve();
+
+      return new Promise(resolve => {
+        // Nước quay đôi (U2, R2, F2,...) được tách thành từng bước 90° riêng
+        // để người dùng kịp quan sát: quay bước 1 -> dừng một nhịp (nhãn
+        // "Bước 1/2" hiện bên cạnh mặt quay) -> quay tiếp bước 2. Mỗi bước
+        // 90° dùng trọn thời lượng `duration`, không quay 180° liền mạch.
+        this.anim = {
+          moveStr: m.base + m.mod,
+          axis: m.axis,
+          layer: m.layer,
+          dir: m.dir,
+          count: m.count,
+          phase: 1,
+          paused: false,
+          pauseEnd: 0,
+          pauseDuration: Math.min(600, Math.max(60, Math.round(duration * 0.55))),
+          completedAngle: 0,
+          currentAngle: 0,
+          targetAngle: m.dir * (Math.PI / 2),
+          startTime: performance.now(),
+          duration,
+          onDone: () => {
+            Engine.applyMove(this.cubies, moveStr);
+            this.anim = null;
+            resolve();
+          }
+        };
+      });
+    }
+
+    resize() {
+      const rect = this.canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(240, Math.floor(rect.width));
+      const h = Math.max(240, Math.floor(rect.height));
+      this.canvas.width = w * dpr;
+      this.canvas.height = h * dpr;
+      this.canvas.style.width = w + 'px';
+      this.canvas.style.height = h + 'px';
+      this.width = w;
+      this.height = h;
+      this.dpr = dpr;
+    }
+
+    _getCameraBasis() {
+      // Camera sits at spherical (yaw, pitch, camDist)
+      const cp = Math.cos(this.pitch);
+      const sp = Math.sin(this.pitch);
+      const cy = Math.cos(this.yaw);
+      const sy = Math.sin(this.yaw);
+
+      // Forward vector from origin to camera:
+      // yaw=0 -> +Z; yaw=-0.62 -> -X,+Z
+      const pos = [
+        this.camDist * cp * Math.sin(-this.yaw),
+        this.camDist * sp,
+        this.camDist * cp * Math.cos(-this.yaw)
+      ];
+      const forward = norm([-pos[0], -pos[1], -pos[2]]); // from camera to origin
+      let worldUp = [0, 1, 0];
+      // Prevent gimbal flip near poles if pitch exceeds +/- pi/2
+      if (cp < 0) worldUp = [0, -1, 0];
+      const right = norm(cross(forward, worldUp));
+      const up = norm(cross(right, forward));
+
+      // Scale được tách khỏi kích thước khung: khung canvas đã thu nhỏ
+      // (410px -> 260px) nhưng hệ số 1.545 ≈ 401.8 / 260 giữ nguyên
+      // kích thước pixel của khối Rubik như trước (401.8 = 410 * 0.98 cũ).
+      // Giới hạn theo chiều ngang để khối không bị tràn khi khung rất hẹp.
+      const scale = Math.min(this.height * 1.545, this.width * 1.66);
+      return { pos, forward, right, up, scale, cx: this.width / 2, cy: this.height / 2 };
+    }
+
+    _project(p, cam) {
+      const rel = [p[0] - cam.pos[0], p[1] - cam.pos[1], p[2] - cam.pos[2]];
+      const xCam = dot(rel, cam.right);
+      const yCam = dot(rel, cam.up);
+      const zCam = dot(rel, cam.forward);
+      const f = cam.scale / Math.max(0.5, zCam);
+      return [cam.cx + xCam * f, cam.cy - yCam * f, zCam];
+    }
+
+    _screenToRay(sx, sy, cam) {
+      const nx = (sx - cam.cx) / cam.scale;
+      const ny = -(sy - cam.cy) / cam.scale;
+      const dir = norm([
+        cam.forward[0] + nx * cam.right[0] + ny * cam.up[0],
+        cam.forward[1] + nx * cam.right[1] + ny * cam.up[1],
+        cam.forward[2] + nx * cam.right[2] + ny * cam.up[2]
+      ]);
+      return { origin: cam.pos, dir };
+    }
+
+    _raycastCubies(sx, sy) {
+      const cam = this._getCameraBasis();
+      const ray = this._screenToRay(sx, sy, cam);
+      let bestT = Infinity;
+      let bestHit = null;
+
+      for (const c of this.cubies) {
+        const min = [c.x - SUBCUBE_HALF, c.y - SUBCUBE_HALF, c.z - SUBCUBE_HALF];
+        const max = [c.x + SUBCUBE_HALF, c.y + SUBCUBE_HALF, c.z + SUBCUBE_HALF];
+
+        let tMin = -Infinity;
+        let tMax = Infinity;
+        let hitNormal = null;
+
+        for (let axisIdx = 0; axisIdx < 3; axisIdx++) {
+          const o = ray.origin[axisIdx];
+          const d = ray.dir[axisIdx];
+          if (Math.abs(d) < 1e-8) {
+            if (o < min[axisIdx] || o > max[axisIdx]) {
+              tMin = Infinity;
+              break;
+            }
+          } else {
+            let t1 = (min[axisIdx] - o) / d;
+            let t2 = (max[axisIdx] - o) / d;
+            let nSign = -1;
+            if (t1 > t2) {
+              const tmp = t1; t1 = t2; t2 = tmp;
+              nSign = 1;
+            }
+            if (t1 > tMin) {
+              tMin = t1;
+              hitNormal = [0, 0, 0];
+              hitNormal[axisIdx] = nSign;
+            }
+            if (t2 < tMax) tMax = t2;
+            if (tMin > tMax) {
+              tMin = Infinity;
+              break;
+            }
+          }
+        }
+
+        if (tMin > 0 && tMin < bestT && hitNormal) {
+          bestT = tMin;
+          const hitPoint = [
+            ray.origin[0] + ray.dir[0] * tMin,
+            ray.origin[1] + ray.dir[1] * tMin,
+            ray.origin[2] + ray.dir[2] * tMin
+          ];
+          bestHit = { cubie: c, normal: hitNormal, point: hitPoint };
+        }
+      }
+      return bestHit;
+    }
+
+    _bindEvents() {
+      const getLocalXY = (e) => {
+        const r = this.canvas.getBoundingClientRect();
+        return [e.clientX - r.left, e.clientY - r.top];
+      };
+
+      this.canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        this.canvas.setPointerCapture(e.pointerId);
+        const [sx, sy] = getLocalXY(e);
+
+        const forceOrbit = e.button === 2 || e.shiftKey || e.altKey;
+        const hit = !forceOrbit && !this.anim ? this._raycastCubies(sx, sy) : null;
+
+        if (hit) {
+          this.dragState = {
+            mode: 'face',
+            pointerId: e.pointerId,
+            startX: sx,
+            startY: sy,
+            hit,
+            triggered: false
+          };
+        } else {
+          this.dragState = {
+            mode: 'orbit',
+            pointerId: e.pointerId,
+            lastX: sx,
+            lastY: sy
+          };
+        }
+      });
+
+      this.canvas.addEventListener('pointermove', (e) => {
+        const [sx, sy] = getLocalXY(e);
+
+        if (!this.dragState) {
+          if (!this.anim) {
+            this.hoverHit = this._raycastCubies(sx, sy);
+            this.canvas.style.cursor = this.hoverHit ? 'grab' : 'move';
+          }
+          return;
+        }
+
+        if (this.dragState.mode === 'orbit') {
+          const dx = sx - this.dragState.lastX;
+          const dy = sy - this.dragState.lastY;
+          this.dragState.lastX = sx;
+          this.dragState.lastY = sy;
+
+          this.yaw += dx * 0.0085;
+          this.pitch = Math.max(-1.42, Math.min(1.42, this.pitch + dy * 0.0085));
+          this.targetYaw = this.yaw;
+          this.targetPitch = this.pitch;
+        } else if (this.dragState.mode === 'face' && !this.dragState.triggered) {
+          const dx = sx - this.dragState.startX;
+          const dy = sy - this.dragState.startY;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 14) return;
+
+          this.dragState.triggered = true;
+          const cam = this._getCameraBasis();
+          const { cubie, normal, point } = this.dragState.hit;
+
+          // Build the 2 orthogonal tangent axes on this face
+          const tangents = [];
+          for (let a = 0; a < 3; a++) {
+            if (normal[a] === 0) {
+              const tv = [0, 0, 0];
+              tv[a] = 1;
+              tangents.push(tv);
+            }
+          }
+
+          const p0 = this._project(point, cam);
+          let bestDirVec = null;
+          let bestDot = -Infinity;
+
+          for (const tv of tangents) {
+            for (const sgn of [1, -1]) {
+              const cand = [tv[0] * sgn, tv[1] * sgn, tv[2] * sgn];
+              const p1 = this._project([point[0] + cand[0] * 0.5, point[1] + cand[1] * 0.5, point[2] + cand[2] * 0.5], cam);
+              const vx = p1[0] - p0[0];
+              const vy = p1[1] - p0[1];
+              const vlen = Math.hypot(vx, vy) || 1;
+              const d = (dx / dist) * (vx / vlen) + (dy / dist) * (vy / vlen);
+              if (d > bestDot) {
+                bestDot = d;
+                bestDirVec = cand;
+              }
+            }
+          }
+
+          if (bestDirVec) {
+            const rotVec = cross(normal, bestDirVec);
+            let axis = 'x';
+            let dir = 1;
+            if (Math.abs(rotVec[0]) > 0.5) { axis = 'x'; dir = Math.sign(rotVec[0]); }
+            else if (Math.abs(rotVec[1]) > 0.5) { axis = 'y'; dir = Math.sign(rotVec[1]); }
+            else { axis = 'z'; dir = Math.sign(rotVec[2]); }
+
+            const layer = cubie[axis];
+            const moveStr = vecMoveToNotation(axis, layer, dir);
+            if (moveStr) {
+              this.onSwipeMove(moveStr);
+            }
+          }
+        }
+      });
+
+      const endDrag = (e) => {
+        if (this.dragState && this.dragState.pointerId === e.pointerId) {
+          this.dragState = null;
+        }
+      };
+      this.canvas.addEventListener('pointerup', endDrag);
+      this.canvas.addEventListener('pointercancel', endDrag);
+      this.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+      this.canvas.addEventListener('mouseleave', () => {
+        if (!this.dragState) this.hoverHit = null;
+      });
+
+      if (typeof ResizeObserver !== 'undefined') {
+        this._resizeObserver = new ResizeObserver(() => this.resize());
+        this._resizeObserver.observe(this.canvas.parentElement);
+      } else {
+        window.addEventListener('resize', () => this.resize());
+      }
+    }
+
+    _drawRoundedQuad(pts3d, cam, fillStyle, strokeStyle = null, lineWidth = 1) {
+      // Project corners and draw slightly rounded polygon using quadratic curves
+      const pts = pts3d.map(p => this._project(p, cam));
+      const ctx = this.ctx;
+      ctx.beginPath();
+      const n = pts.length;
+      const roundRatio = 0.16;
+      for (let i = 0; i < n; i++) {
+        const pPrev = pts[(i - 1 + n) % n];
+        const pCurr = pts[i];
+        const pNext = pts[(i + 1) % n];
+
+        const ax = pCurr[0] + (pPrev[0] - pCurr[0]) * roundRatio;
+        const ay = pCurr[1] + (pPrev[1] - pCurr[1]) * roundRatio;
+        const bx = pCurr[0] + (pNext[0] - pCurr[0]) * roundRatio;
+        const by = pCurr[1] + (pNext[1] - pCurr[1]) * roundRatio;
+
+        if (i === 0) ctx.moveTo(ax, ay);
+        else ctx.lineTo(ax, ay);
+        ctx.quadraticCurveTo(pCurr[0], pCurr[1], bx, by);
+      }
+      ctx.closePath();
+      ctx.fillStyle = fillStyle;
+      ctx.fill();
+      if (strokeStyle) {
+        ctx.strokeStyle = strokeStyle;
+        ctx.lineWidth = lineWidth;
+        ctx.stroke();
+      }
+    }
+
+    _drawSharpQuad(pts3d, cam, fillStyle, strokeStyle = null) {
+      const pts = pts3d.map(p => this._project(p, cam));
+      const ctx = this.ctx;
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.closePath();
+      ctx.fillStyle = fillStyle;
+      ctx.fill();
+      if (strokeStyle) {
+        ctx.strokeStyle = strokeStyle;
+        ctx.lineWidth = 0.9;
+        ctx.stroke();
+      }
+    }
+
+    // Mũi tên tròn chỉ hướng quay: vòng cung 3D nằm trong mặt phẳng song song
+    // với mặt đang quay, nổi ngay phía trên/bên cạnh mặt đó, đầu mũi tên chỉ
+    // đúng chiều xoay (kể cả khi đang dừng giữa chừng của nước quay đôi).
+    _drawRotationArrow(ctx, cam) {
+      const anim = this.anim;
+      if (!anim) return;
+
+      const axisIdx = anim.axis === 'x' ? 0 : anim.axis === 'y' ? 1 : 2;
+      const axisUnit = [0, 0, 0];
+      axisUnit[axisIdx] = 1;
+
+      // Cặp cơ số trực chuẩn (e1, e2) trong mặt phẳng quay sao cho e1 x e2 = trục quay
+      let e1, e2;
+      if (axisIdx === 0) { e1 = [0, 1, 0]; e2 = [0, 0, 1]; }
+      else if (axisIdx === 1) { e1 = [0, 0, 1]; e2 = [1, 0, 0]; }
+      else { e1 = [1, 0, 0]; e2 = [0, 1, 0]; }
+
+      // Tâm vòng cung nổi ngay ngoài mặt đang quay (lớp giữa: phía camera hơn)
+      const centre = [0, 0, 0];
+      if (anim.layer !== 0) centre[axisIdx] = anim.layer + Math.sign(anim.layer) * 0.75;
+      else centre[axisIdx] = dot(cam.pos, axisUnit) >= 0 ? 0.75 : -0.75;
+
+      const radius = 1.72;
+      const pointAt = (theta) => {
+        const c = Math.cos(theta), s = Math.sin(theta);
+        return [
+          centre[0] + radius * (c * e1[0] + s * e2[0]),
+          centre[1] + radius * (c * e1[1] + s * e2[1]),
+          centre[2] + radius * (c * e1[2] + s * e2[2])
+        ];
+      };
+
+      // Căn giữa cung theo hướng "lên trên màn hình" trong mặt phẳng quay
+      let upInPlane = cam.up.map((v, i) => v - axisUnit[i] * dot(cam.up, axisUnit));
+      let upLen = Math.hypot(upInPlane[0], upInPlane[1], upInPlane[2]);
+      if (upLen < 0.05) {
+        const toCam = [cam.pos[0] - centre[0], cam.pos[1] - centre[1], cam.pos[2] - centre[2]];
+        upInPlane = toCam.map((v, i) => v - axisUnit[i] * dot(toCam, axisUnit));
+        upLen = Math.hypot(upInPlane[0], upInPlane[1], upInPlane[2]) || 1;
+      }
+      upInPlane = upInPlane.map(v => v / upLen);
+
+      const thetaCenter = Math.atan2(dot(upInPlane, e2), dot(upInPlane, e1));
+      const span = Math.PI * 0.95;
+      const thetaStart = thetaCenter - anim.dir * (span / 2);
+      const thetaEnd = thetaCenter + anim.dir * (span / 2);
+
+      const pts = [];
+      const steps = 28;
+      for (let i = 0; i <= steps; i++) {
+        pts.push(this._project(pointAt(thetaStart + (thetaEnd - thetaStart) * (i / steps)), cam));
+      }
+
+      // Tiếp tuyến tại đầu cung theo chiều quay thực tế (để vẽ đầu mũi tên)
+      const endP = pointAt(thetaEnd);
+      const tangent3d = [
+        anim.dir * radius * (-Math.sin(thetaEnd) * e1[0] + Math.cos(thetaEnd) * e2[0]),
+        anim.dir * radius * (-Math.sin(thetaEnd) * e1[1] + Math.cos(thetaEnd) * e2[1]),
+        anim.dir * radius * (-Math.sin(thetaEnd) * e1[2] + Math.cos(thetaEnd) * e2[2])
+      ];
+      const endS = pts[pts.length - 1];
+      const aheadS = this._project([endP[0] + tangent3d[0] * 0.28, endP[1] + tangent3d[1] * 0.28, endP[2] + tangent3d[2] * 0.28], cam);
+      let tvx = aheadS[0] - endS[0], tvy = aheadS[1] - endS[1];
+      const tLen = Math.hypot(tvx, tvy);
+      if (tLen < 1e-6) return;
+      tvx /= tLen; tvy /= tLen;
+
+      ctx.save();
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      const drawArc = (style, width) => {
+        ctx.strokeStyle = style;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1])));
+        ctx.stroke();
+      };
+      drawArc('rgba(8,12,22,0.85)', 7);
+      drawArc('#facc15', 3.5);
+
+      // Đầu mũi tên hình tam giác tại cuối cung, chỉ theo hướng quay
+      const tip = [endS[0] + tvx * 7, endS[1] + tvy * 7];
+      const base = [endS[0] - tvx * 7, endS[1] - tvy * 7];
+      const perp = [-tvy, tvx];
+      const b1 = [base[0] + perp[0] * 7.5, base[1] + perp[1] * 7.5];
+      const b2 = [base[0] - perp[0] * 7.5, base[1] - perp[1] * 7.5];
+      ctx.beginPath();
+      ctx.moveTo(tip[0], tip[1]);
+      ctx.lineTo(b1[0], b1[1]);
+      ctx.lineTo(b2[0], b2[1]);
+      ctx.closePath();
+      ctx.fillStyle = '#facc15';
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'rgba(8,12,22,0.85)';
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Nhãn số bước của nước quay đôi (vd "U2 · Bước 1/2 · 90°") vẽ ngay bên
+    // cạnh mặt đang quay: neo tại tâm mặt, đẩy ra ngoài theo hướng từ tâm
+    // khối ra tâm mặt, có chấm + đường đứt nối tới mặt để dễ nhận biết.
+    _drawDoubleMoveStepLabel(ctx, cam) {
+      const anim = this.anim;
+      if (!anim || anim.count !== 2) return;
+
+      const axisIdx = anim.axis === 'x' ? 0 : anim.axis === 'y' ? 1 : 2;
+      const faceCenter3d = [0, 0, 0];
+      faceCenter3d[axisIdx] = anim.layer;
+      const [fx, fy] = this._project(faceCenter3d, cam);
+
+      let dx = fx - cam.cx;
+      let dy = fy - cam.cy;
+      const len = Math.hypot(dx, dy);
+      if (len < 8) { dx = 1; dy = 0; } else { dx /= len; dy /= len; }
+
+      const degrees = anim.phase * 90;
+      const segments = [
+        { text: anim.moveStr, color: '#ffffff' },
+        { text: ' · Bước ', color: 'rgba(255,255,255,0.72)' },
+        { text: `${anim.phase}/${anim.count}`, color: '#facc15' },
+        { text: ` · ${degrees}°`, color: '#ffffff' },
+      ];
+      if (anim.paused) segments.push({ text: ' ✓', color: '#4ade80' });
+
+      ctx.save();
+      ctx.font = '800 13px "Plus Jakarta Sans", system-ui, sans-serif';
+      const padX = 12;
+      const pillH = 27;
+      const textW = segments.reduce((sum, s) => sum + ctx.measureText(s.text).width, 0);
+      const pillW = textW + padX * 2;
+
+      let lx = fx + dx * 118;
+      let ly = fy + dy * 118;
+      lx = Math.min(Math.max(lx, pillW / 2 + 8), Math.max(pillW / 2 + 8, this.width - pillW / 2 - 8));
+      ly = Math.min(Math.max(ly, pillH / 2 + 8), Math.max(pillH / 2 + 8, this.height - pillH / 2 - 8));
+
+      // Đường đứt nối từ tâm mặt quay tới nhãn
+      ctx.strokeStyle = 'rgba(15,23,42,0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(fx, fy);
+      ctx.lineTo(lx, ly);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Chấm đánh dấu tâm mặt đang quay
+      ctx.beginPath();
+      ctx.arc(fx, fy, 5, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+
+      // Nhãn pill (số bước tô vàng cho dễ nhìn)
+      const px = lx - pillW / 2;
+      const py = ly - pillH / 2;
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') ctx.roundRect(px, py, pillW, pillH, 13);
+      else ctx.rect(px, py, pillW, pillH);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+      ctx.stroke();
+
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      let tx = lx - textW / 2;
+      for (const seg of segments) {
+        ctx.fillStyle = seg.color;
+        ctx.fillText(seg.text, tx, ly + 1);
+        tx += ctx.measureText(seg.text).width;
+      }
+      ctx.restore();
+    }
+
+    _renderFrame(now) {
+      // Smooth camera interpolation toward presets
+      this.yaw += (this.targetYaw - this.yaw) * 0.16;
+      this.pitch += (this.targetPitch - this.pitch) * 0.16;
+
+      // Update active animation (nước đôi chạy theo từng bước 90°, có nhịp dừng ở giữa)
+      if (this.anim) {
+        const anim = this.anim;
+        if (anim.paused) {
+          anim.currentAngle = anim.completedAngle;
+          if (now >= anim.pauseEnd) {
+            anim.paused = false;
+            anim.phase += 1;
+            anim.startTime = now;
+            anim.targetAngle = anim.completedAngle + anim.dir * (Math.PI / 2);
+          }
+        } else {
+          const elapsed = now - anim.startTime;
+          const t = Math.min(1, elapsed / anim.duration);
+          // Smooth easeOutCubic
+          const eased = 1 - Math.pow(1 - t, 3);
+          anim.currentAngle = anim.completedAngle + (anim.targetAngle - anim.completedAngle) * eased;
+          if (t >= 1) {
+            anim.currentAngle = anim.targetAngle;
+            if (anim.phase < anim.count) {
+              anim.completedAngle = anim.targetAngle;
+              anim.paused = true;
+              anim.pauseEnd = now + anim.pauseDuration;
+            } else {
+              anim.onDone();
+            }
+          }
+        }
+      }
+
+      const ctx = this.ctx;
+      ctx.save();
+      ctx.scale(this.dpr, this.dpr);
+      ctx.clearRect(0, 0, this.width, this.height);
+
+      const cam = this._getCameraBasis();
+
+      // Subtle grounded floor shadow below cube
+      const shadowCenter = this._project([0, -2.15, 0], cam);
+      const rx = cam.scale * 0.27;
+      const ry = rx * 0.34;
+      const grad = ctx.createRadialGradient(shadowCenter[0], shadowCenter[1], rx * 0.1, shadowCenter[0], shadowCenter[1], rx);
+      grad.addColorStop(0, 'rgba(0, 0, 0, 0.42)');
+      grad.addColorStop(0.6, 'rgba(0, 0, 0, 0.20)');
+      grad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+      ctx.save();
+      ctx.translate(shadowCenter[0], shadowCenter[1]);
+      ctx.scale(1, ry / rx);
+      ctx.beginPath();
+      ctx.arc(0, 0, rx, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.restore();
+
+      // Split into 3 slabs along active animation axis (or 'y' if idle) for artifact-free painter's sort
+      const slabAxis = this.anim ? this.anim.axis : 'y';
+      const camAxisIdx = slabAxis === 'x' ? 0 : slabAxis === 'y' ? 1 : 2;
+      const slabOrder = cam.pos[camAxisIdx] >= 0 ? [-1, 0, 1] : [1, 0, -1];
+
+      const lightDir = norm([0.45, 0.85, 0.55]);
+
+      // Mặt đang quay phát sáng: xác định key của mặt ngoài thuộc lớp đang quay
+      const rotatingAnim = this.anim;
+      let targetFaceKey = null;
+      if (rotatingAnim && rotatingAnim.layer !== 0) {
+        if (rotatingAnim.axis === 'x') targetFaceKey = rotatingAnim.layer > 0 ? 'px' : 'nx';
+        else if (rotatingAnim.axis === 'y') targetFaceKey = rotatingAnim.layer > 0 ? 'py' : 'ny';
+        else targetFaceKey = rotatingAnim.layer > 0 ? 'pz' : 'nz';
+      }
+
+      for (const slabVal of slabOrder) {
+        const isAnimatingSlab = this.anim && this.anim.layer === slabVal;
+        const angle = isAnimatingSlab ? this.anim.currentAngle : 0;
+
+        const slabCubies = this.cubies
+          .filter(c => c[slabAxis] === slabVal)
+          .map(c => {
+            const center = angle !== 0
+              ? rotateVecAxisAngle([c.x, c.y, c.z], slabAxis, angle)
+              : [c.x, c.y, c.z];
+            const dx = cam.pos[0] - center[0];
+            const dy = cam.pos[1] - center[1];
+            const dz = cam.pos[2] - center[2];
+            return { cubie: c, center, distSq: dx * dx + dy * dy + dz * dz };
+          })
+          .sort((a, b) => b.distSq - a.distSq);
+
+        for (const item of slabCubies) {
+          const c = item.cubie;
+          const baseCenter = [c.x, c.y, c.z];
+
+          // Collect visible faces of this convex cubie
+          for (const fq of FACE_QUADS) {
+            const worldNormal = angle !== 0
+              ? rotateVecAxisAngle(fq.normal, slabAxis, angle)
+              : fq.normal;
+
+            // Backface culling: normal must face toward camera
+            const faceCenterWorld = [
+              item.center[0] + worldNormal[0] * SUBCUBE_HALF,
+              item.center[1] + worldNormal[1] * SUBCUBE_HALF,
+              item.center[2] + worldNormal[2] * SUBCUBE_HALF
+            ];
+            const toCam = [
+              cam.pos[0] - faceCenterWorld[0],
+              cam.pos[1] - faceCenterWorld[1],
+              cam.pos[2] - faceCenterWorld[2]
+            ];
+            if (dot(worldNormal, toCam) <= 0.001) continue;
+
+            // Draw dark plastic cubie face
+            const s = SUBCUBE_HALF;
+            const localCorners = [
+              [baseCenter[0] + fq.normal[0] * s - fq.u[0] * s - fq.v[0] * s, baseCenter[1] + fq.normal[1] * s - fq.u[1] * s - fq.v[1] * s, baseCenter[2] + fq.normal[2] * s - fq.u[2] * s - fq.v[2] * s],
+              [baseCenter[0] + fq.normal[0] * s + fq.u[0] * s - fq.v[0] * s, baseCenter[1] + fq.normal[1] * s + fq.u[1] * s - fq.v[1] * s, baseCenter[2] + fq.normal[2] * s + fq.u[2] * s - fq.v[2] * s],
+              [baseCenter[0] + fq.normal[0] * s + fq.u[0] * s + fq.v[0] * s, baseCenter[1] + fq.normal[1] * s + fq.u[1] * s + fq.v[1] * s, baseCenter[2] + fq.normal[2] * s + fq.u[2] * s + fq.v[2] * s],
+              [baseCenter[0] + fq.normal[0] * s - fq.u[0] * s + fq.v[0] * s, baseCenter[1] + fq.normal[1] * s - fq.u[1] * s + fq.v[1] * s, baseCenter[2] + fq.normal[2] * s - fq.u[2] * s + fq.v[2] * s]
+            ].map(p => (angle !== 0 ? rotateVecAxisAngle(p, slabAxis, angle) : p));
+
+            const plasticLight = 0.72 + 0.28 * Math.max(0, dot(worldNormal, lightDir));
+            const plasticShade = shadeHex('#2b3850', plasticLight);
+            this._drawSharpQuad(localCorners, cam, plasticShade, '#11151d');
+
+            // Draw sticker if outer face
+            const stickerCol = c.stickers[fq.key];
+            if (stickerCol) {
+              const info = Engine.FACE_INFO[stickerCol];
+              const st = STICKER_HALF;
+              const so = STICKER_OFFSET;
+              const stickerCorners = [
+                [baseCenter[0] + fq.normal[0] * so - fq.u[0] * st - fq.v[0] * st, baseCenter[1] + fq.normal[1] * so - fq.u[1] * st - fq.v[1] * st, baseCenter[2] + fq.normal[2] * so - fq.u[2] * st - fq.v[2] * st],
+                [baseCenter[0] + fq.normal[0] * so + fq.u[0] * st - fq.v[0] * st, baseCenter[1] + fq.normal[1] * so + fq.u[1] * st - fq.v[1] * st, baseCenter[2] + fq.normal[2] * so + fq.u[2] * st - fq.v[2] * st],
+                [baseCenter[0] + fq.normal[0] * so + fq.u[0] * st + fq.v[0] * st, baseCenter[1] + fq.normal[1] * so + fq.u[1] * st + fq.v[1] * st, baseCenter[2] + fq.normal[2] * so + fq.u[2] * st + fq.v[2] * st],
+                [baseCenter[0] + fq.normal[0] * so - fq.u[0] * st + fq.v[0] * st, baseCenter[1] + fq.normal[1] * so - fq.u[1] * st + fq.v[1] * st, baseCenter[2] + fq.normal[2] * so - fq.u[2] * st + fq.v[2] * st]
+              ].map(p => (angle !== 0 ? rotateVecAxisAngle(p, slabAxis, angle) : p));
+
+              const stickerLight = 0.84 + 0.18 * Math.max(0, dot(worldNormal, lightDir));
+              // Phát sáng mặt đang quay (lớp giữa M/E/S thì phát sáng cả lớp)
+              const isTargetFace = isAnimatingSlab && targetFaceKey && fq.key === targetFaceKey;
+              const isSliceGlow = isAnimatingSlab && !targetFaceKey;
+              const fillCol = shadeHex(info.hex, stickerLight * (isTargetFace ? 1.22 : isSliceGlow ? 1.12 : 1));
+              const isHovered =
+                !this.anim &&
+                this.hoverHit &&
+                this.hoverHit.cubie.id === c.id &&
+                this.hoverHit.normal[0] === fq.normal[0] &&
+                this.hoverHit.normal[1] === fq.normal[1] &&
+                this.hoverHit.normal[2] === fq.normal[2];
+
+              if (isTargetFace || isSliceGlow) {
+                ctx.shadowColor = isTargetFace ? '#ffffff' : info.hex;
+                ctx.shadowBlur = 14;
+              }
+              this._drawRoundedQuad(
+                stickerCorners,
+                cam,
+                fillCol,
+                isTargetFace ? '#ffffff' : isHovered ? '#0f172a' : 'rgba(15,23,42,0.18)',
+                isTargetFace ? 2.4 : isSliceGlow ? 1.6 : isHovered ? 2.2 : 0.8
+              );
+              if (isTargetFace || isSliceGlow) {
+                ctx.shadowBlur = 0;
+                ctx.shadowColor = 'rgba(0,0,0,0)';
+              }
+            }
+          }
+        }
+      }
+
+      // Mũi tên tròn chỉ hướng quay ở phía trên/bên cạnh mặt đang quay
+      this._drawRotationArrow(ctx, cam);
+
+      // Nhãn "Bước 1/2 · 90°" cho nước quay đôi, vẽ sau cùng để không bị khối che
+      this._drawDoubleMoveStepLabel(ctx, cam);
+
+      ctx.restore();
+    }
+
+    _startLoop() {
+      const tick = (now) => {
+        this._renderFrame(now);
+        this._rafId = requestAnimationFrame(tick);
+      };
+      this._rafId = requestAnimationFrame(tick);
+    }
+
+    destroy() {
+      if (this._rafId) cancelAnimationFrame(this._rafId);
+      if (this._resizeObserver) this._resizeObserver.disconnect();
+    }
+  }
+
+  return { RubikCanvasRenderer };
+}));
+
+</script>
+  <script>
+/* ===== guide-data.js (gộp sẵn) ===== */
+(function (root) {
+  'use strict';
+
+  const LAYER_GROUPS = [
+    {
+      id: 'layer1',
+      name: 'Tầng 1 — Mặt đáy Trắng',
+      color: '#94a3b8',
+      badgeBg: '#1e293b',
+      badgeText: '#cbd5e1',
+      steps: [1, 2]
+    },
+    {
+      id: 'layer2',
+      name: 'Tầng 2 — 4 viên cạnh giữa',
+      color: '#4ade80',
+      badgeBg: '#10301f',
+      badgeText: '#4ade80',
+      steps: [3]
+    },
+    {
+      id: 'layer3',
+      name: 'Tầng 3 — Mặt trên Vàng',
+      color: '#facc15',
+      badgeBg: '#2e2608',
+      badgeText: '#facc15',
+      steps: [4, 5, 6, 7]
+    }
+  ];
+
+  // Crisp inline SVG helper for 3x3 face diagrams
+  function svgGrid(cells, caption = '', arrows = '') {
+    // cells: array of 9 hex colors or 'muted' (#334155)
+    const rects = [];
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) {
+        const col = cells[r * 3 + c];
+        const fill = col === 'muted' ? '#334155' : col;
+        const stroke = col === 'muted' ? 'rgba(255,255,255,0.20)' : col === '#f8fafc' ? '#94a3b8' : 'rgba(15,23,42,0.16)';
+        rects.push(
+          `<rect x="${4 + c * 20}" y="${4 + r * 20}" width="17" height="17" rx="3.5" fill="${fill}" stroke="${stroke}" stroke-width="1"/>`
+        );
+      }
+    }
+    return `
+      <div class="diagram-item">
+        <svg viewBox="0 0 65 65" class="mini-grid-svg" aria-hidden="true">
+          <rect x="1" y="1" width="63" height="63" rx="6" fill="#1e2430"/>
+          ${rects.join('')}
+          ${arrows}
+        </svg>
+        ${caption ? `<span class="diagram-cap">${caption}</span>` : ''}
+      </div>
+    `;
+  }
+
+  const Y = '#facc15';
+  const W = '#f8fafc';
+  const G = '#22c55e';
+  const R = '#ef4444';
+  const B = '#3b82f6';
+  const O = '#f97316';
+  const M = 'muted';
+
+  const GUIDE_STEPS = [
+    {
+      step: 1,
+      layer: 'layer1',
+      title: 'Bước 1: Tạo chữ thập Trắng (Tầng 1)',
+      goal: 'Đưa 4 viên cạnh có màu Trắng về mặt đáy (D) sao cho màu còn lại khớp với tâm các mặt bên (Xanh lá, Đỏ, Xanh dương, Cam).',
+      tips: [
+        'Luôn giữ tâm Trắng ở dưới (D) và tâm Vàng ở trên (U).',
+        'Đưa viên cạnh Trắng lên tầng trên (U), xoay U để màu bên khớp tâm rồi xoay mặt đó 180° (F2 / R2) xuống đáy.',
+        'Nếu mặt Trắng quay ra phía trước chứ không hướng lên trên, dùng công thức lật cạnh đưa xuống đáy.'
+      ],
+      diagramsHtml: `
+        ${svgGrid([M, W, M, W, W, W, M, W, M], 'Mặt đáy Trắng')}
+        ${svgGrid([M, M, M, M, G, M, M, G, M], 'Khớp tâm mặt bên')}
+      `,
+      formulas: [
+        {
+          label: 'Đưa cạnh UF (Trắng ở mặt F) xuống đáy DF',
+          moves: ["U'", "R'", 'F', 'R']
+        }
+      ],
+      demos: [
+        {
+          label: 'Mô phỏng đưa cạnh Trắng-Xanh lá vào chữ thập',
+          setup: ["R'", "F'", 'R', 'U'],
+          moves: ["U'", "R'", 'F', 'R'],
+          camYaw: -0.58,
+          camPitch: 0.35
+        }
+      ]
+    },
+    {
+      step: 2,
+      layer: 'layer1',
+      title: 'Bước 2: Giải 4 góc Trắng (Hoàn thành Tầng 1)',
+      goal: 'Đưa 4 viên góc có màu Trắng vào đúng góc tầng đáy, hoàn chỉnh toàn bộ mặt Trắng và hàng dưới của 4 mặt bên.',
+      tips: [
+        'Tìm viên góc Trắng ở tầng trên (U), xoay U sao cho nó nằm ngay phía trên ô góc đích (ví dụ góc UFR nằm trên DFR).',
+        'Lặp lại "Công thức 4 bước" (R U R\' U\') từ 1 đến 5 lần cho đến khi góc Trắng rơi xuống đúng vị trí và khớp màu.',
+        'Mẹo: Nếu góc Trắng đang kẹt dưới đáy nhưng sai chỗ/sai hướng, dùng R U R\' U\' để đẩy nó lên tầng trên trước.'
+      ],
+      diagramsHtml: `
+        ${svgGrid([W, W, W, W, W, W, W, W, W], 'Đầy mặt Trắng')}
+        ${svgGrid([M, M, M, M, G, M, G, G, G], 'Đủ hàng Tầng 1')}
+      `,
+      formulas: [
+        {
+          label: 'Công thức 4 bước (lặp 1–5 lần tại góc phải-trước)',
+          moves: ['R', 'U', "R'", "U'"]
+        }
+      ],
+      demos: [
+        {
+          label: 'Mô phỏng giải góc Trắng-Xanh lá-Đỏ (DFR)',
+          setup: ['U', 'R', "U'", "R'"],
+          moves: ['R', 'U', "R'", "U'"],
+          camYaw: -0.62,
+          camPitch: 0.44
+        }
+      ]
+    },
+    {
+      step: 3,
+      layer: 'layer2',
+      title: 'Bước 3: Giải 4 viên cạnh Tầng 2',
+      goal: 'Đưa 4 viên cạnh không chứa màu Vàng từ tầng trên xuống đúng vị trí giữa ở Tầng 2.',
+      tips: [
+        'Tìm viên cạnh ở tầng trên (U) KHÔNG có màu Vàng. Xoay U để màu bên của cạnh tạo thành chữ T thẳng đứng với tâm cùng màu.',
+        'Xem màu mặt trên (U) của viên cạnh đó: nếu cần sang PHẢI thì dùng công thức Phải; nếu sang TRÁI thì dùng công thức Trái.',
+        'Nếu cạnh bị kẹt sai hướng ở tầng 2, cứ ghép bừa 1 viên tầng trên xuống để đẩy viên đó lên.'
+      ],
+      diagramsHtml: `
+        ${svgGrid([M, G, M, M, G, G, G, G, G], 'Đẩy sang Phải')}
+        ${svgGrid([M, G, M, G, G, M, G, G, G], 'Đẩy sang Trái')}
+      `,
+      formulas: [
+        {
+          label: 'Đưa cạnh từ UF xuống bên PHẢI (FR)',
+          moves: ['U', 'R', "U'", "R'", "U'", "F'", 'U', 'F']
+        },
+        {
+          label: 'Đưa cạnh từ UF xuống bên TRÁI (FL)',
+          moves: ["U'", "L'", 'U', 'L', 'U', 'F', "U'", "F'"]
+        }
+      ],
+      demos: [
+        {
+          label: 'Mô phỏng đưa cạnh xuống Phải (FR)',
+          setup: ["F'", "U'", 'F', 'U', 'R', 'U', "R'", "U'"],
+          moves: ['U', 'R', "U'", "R'", "U'", "F'", 'U', 'F'],
+          camYaw: -0.62,
+          camPitch: 0.46
+        },
+        {
+          label: 'Mô phỏng đưa cạnh xuống Trái (FL)',
+          setup: ['F', 'U', "F'", "U'", "L'", "U'", 'L', 'U'],
+          moves: ["U'", "L'", 'U', 'L', 'U', 'F', "U'", "F'"],
+          camYaw: 0.58,
+          camPitch: 0.46
+        }
+      ]
+    },
+    {
+      step: 4,
+      layer: 'layer3',
+      title: 'Bước 4: Tạo chữ thập Vàng (Tầng 3)',
+      goal: 'Tạo hình dấu cộng (+) màu Vàng ở mặt trên (chưa cần khớp màu mặt bên).',
+      tips: [
+        'Chỉ quan tâm 4 viên cạnh mặt trên (U): bạn sẽ gặp 1 trong 3 hình: Chấm đơn → Góc chữ L ngược (9h & 12h) → Thanh ngang → Chữ thập.',
+        'Chỉ cần 1 công thức duy nhất: F (R U R\' U\') F\'.',
+        'Nếu là Thanh ngang: đặt nằm ngang (trái–phải) rồi làm 1 lần. Nếu là Chữ L: xoay U đặt ở góc 9h–12h rồi làm 2 lần.'
+      ],
+      diagramsHtml: `
+        ${svgGrid([M, M, M, M, Y, M, M, M, M], '1. Chấm')}
+        ${svgGrid([M, Y, M, Y, Y, M, M, M, M], '2. Góc L (9h-12h)')}
+        ${svgGrid([M, M, M, Y, Y, Y, M, M, M], '3. Thanh ngang')}
+        ${svgGrid([M, Y, M, Y, Y, Y, M, Y, M], '4. Chữ thập')}
+      `,
+      formulas: [
+        {
+          label: 'Công thức tạo chữ thập Vàng',
+          moves: ['F', 'R', 'U', "R'", "U'", "F'"]
+        }
+      ],
+      demos: [
+        {
+          label: 'Mô phỏng từ Thanh ngang → Chữ thập Vàng',
+          setup: ['F', 'U', 'R', "U'", "R'", "F'"],
+          moves: ['F', 'R', 'U', "R'", "U'", "F'"],
+          camYaw: -0.45,
+          camPitch: 0.68
+        },
+        {
+          label: 'Mô phỏng từ Góc chữ L → Chữ thập Vàng',
+          setup: ['F', 'U', 'R', "U'", "R'", "F'", 'F', 'U', 'R', "U'", "R'", "F'"],
+          moves: ['F', 'R', 'U', "R'", "U'", "F'", 'F', 'R', 'U', "R'", "U'", "F'"],
+          camYaw: -0.45,
+          camPitch: 0.68
+        }
+      ]
+    },
+    {
+      step: 5,
+      layer: 'layer3',
+      title: 'Bước 5: Khớp màu cạnh chữ thập Vàng',
+      goal: 'Làm cho cả 4 viên cạnh chữ thập Vàng trùng màu với tâm các mặt bên tương ứng.',
+      tips: [
+        'Xoay mặt U để tìm ít nhất 2 viên cạnh khớp màu mặt bên.',
+        'Nếu 2 cạnh khớp nằm kề nhau: đặt 1 cạnh khớp ở mặt SAU (B) và 1 cạnh ở mặt PHẢI (R), rồi chạy công thức Sune + U.',
+        'Nếu 2 cạnh khớp đối diện nhau: chạy Sune 1 lần bất kỳ, xoay U để đưa về trường hợp 2 cạnh kề nhau rồi làm lại.'
+      ],
+      diagramsHtml: `
+        ${svgGrid([M, Y, M, Y, Y, Y, M, Y, M], 'Khớp 2 cạnh Sau & Phải', '<circle cx="32.5" cy="12.5" r="4" fill="#16a34a"/><circle cx="52.5" cy="32.5" r="4" fill="#16a34a"/>')}
+      `,
+      formulas: [
+        {
+          label: 'Công thức Sune (hoán đổi 3 cạnh)',
+          moves: ['R', 'U', "R'", 'U', 'R', 'U2', "R'", 'U']
+        }
+      ],
+      demos: [
+        {
+          label: 'Mô phỏng khớp 4 cạnh Vàng (Sune)',
+          setup: ["U'", 'R', 'U2', "R'", "U'", 'R', "U'", "R'"],
+          moves: ['R', 'U', "R'", 'U', 'R', 'U2', "R'", 'U'],
+          camYaw: -0.55,
+          camPitch: 0.62
+        }
+      ]
+    },
+    {
+      step: 6,
+      layer: 'layer3',
+      title: 'Bước 6: Đưa 4 góc Vàng về đúng vị trí',
+      goal: 'Xếp cả 4 viên góc tầng trên vào đúng ô góc có 3 màu tương ứng (chưa cần mặt Vàng quay lên trên).',
+      tips: [
+        'Kiểm tra xem có góc nào đã đứng đúng vị trí (3 màu khớp 3 mặt xung quanh) chưa.',
+        'Nếu có 1 góc đúng: đặt góc đúng đó ở vị trí Trước-Phải (UFR) và chạy công thức Niklas 1 hoặc 2 lần.',
+        'Nếu chưa có góc nào đúng: chạy công thức Niklas 1 lần từ góc bất kỳ, chắc chắn sẽ xuất hiện 1 góc đúng!'
+      ],
+      diagramsHtml: `
+        ${svgGrid([Y, Y, G, Y, Y, Y, Y, Y, R], 'Giữ UFR, xoay 3 góc còn lại', '<circle cx="52.5" cy="52.5" r="4.5" fill="#0f172a"/>')}
+      `,
+      formulas: [
+        {
+          label: 'Công thức Niklas (giữ nguyên góc UFR)',
+          moves: ['U', 'R', "U'", "L'", 'U', "R'", "U'", 'L']
+        }
+      ],
+      demos: [
+        {
+          label: 'Mô phỏng hoán vị 3 góc tầng Vàng',
+          setup: ["L'", 'U', 'R', "U'", 'L', 'U', "R'", "U'"],
+          moves: ['U', 'R', "U'", "L'", 'U', "R'", "U'", 'L'],
+          camYaw: -0.58,
+          camPitch: 0.58
+        }
+      ]
+    },
+    {
+      step: 7,
+      layer: 'layer3',
+      title: 'Bước 7: Lật góc Vàng để hoàn thành khối',
+      goal: 'Lật đúng hướng toàn bộ mặt Vàng lên trên mà không làm hỏng 2 tầng dưới.',
+      tips: [
+        'Đưa 1 góc Vàng chưa lật đúng vào vị trí Trước-Phải (UFR).',
+        'Lặp lại (R\' D\' R D) 2 hoặc 4 lần cho đến khi mặt Vàng của góc đó quay lên trên (U). Đừng lo nếu 2 tầng dưới trông như bị xáo trộn tạm thời!',
+        'QUAN TRỌNG: Chỉ xoay tầng U (không xoay cả khối!) để đưa góc sai tiếp theo vào UFR và tiếp tục lặp (R\' D\' R D). Khi góc cuối hoàn thành, 2 tầng dưới sẽ tự động khớp lại hoàn hảo!'
+      ],
+      diagramsHtml: `
+        ${svgGrid([Y, Y, Y, Y, Y, Y, Y, Y, Y], 'Hoàn thành 100%!')}
+      `,
+      formulas: [
+        {
+          label: 'Công thức lật góc tại chỗ UFR (lặp 2 hoặc 4 lần)',
+          moves: ["R'", "D'", 'R', 'D']
+        }
+      ],
+      demos: [
+        {
+          label: 'Mô phỏng lật 2 góc cuối để giải xong Rubik',
+          setup: ["R'", "D'", 'R', 'D', "R'", "D'", 'R', 'D', 'U', "R'", "D'", 'R', 'D', "R'", "D'", 'R', 'D', "R'", "D'", 'R', 'D', "R'", "D'", 'R', 'D', "U'"],
+          moves: ["R'", "D'", 'R', 'D', "R'", "D'", 'R', 'D', "R'", "D'", 'R', 'D', "R'", "D'", 'R', 'D', 'U', "R'", "D'", 'R', 'D', "R'", "D'", 'R', 'D', "U'"],
+          camYaw: -0.62,
+          camPitch: 0.48
+        }
+      ]
+    }
+  ];
+
+  const NOTATION_GUIDE = [
+    { move: 'R', desc: 'Mặt Phải (Đỏ) xoay theo chiều kim đồng hồ (nhìn từ bên phải)' },
+    { move: "R'", desc: 'Mặt Phải xoay ngược chiều kim đồng hồ' },
+    { move: 'U', desc: 'Mặt Trên (Vàng) xoay theo chiều kim đồng hồ (nhìn từ trên)' },
+    { move: "U'", desc: 'Mặt Trên xoay ngược chiều kim đồng hồ' },
+    { move: 'F', desc: 'Mặt Trước (Xanh lá) xoay theo chiều kim đồng hồ' },
+    { move: "F'", desc: 'Mặt Trước xoay ngược chiều kim đồng hồ' },
+    { move: 'L', desc: 'Mặt Trái (Cam) xoay theo chiều kim đồng hồ (nhìn từ bên trái)' },
+    { move: 'D', desc: 'Mặt Đáy (Trắng) xoay theo chiều kim đồng hồ (nhìn từ dưới)' },
+    { move: 'B', desc: 'Mặt Sau (Xanh dương) xoay theo chiều kim đồng hồ (nhìn từ sau)' },
+    { move: '2 (vd U2)', desc: 'Xoay mặt đó 180° (2 lần 90°)' }
+  ];
+
+  root.GuideData = {
+    LAYER_GROUPS,
+    GUIDE_STEPS,
+    NOTATION_GUIDE
+  };
+}(typeof self !== 'undefined' ? self : this));
+
+</script>
+  <script>
+/* ===== app.js (gộp sẵn) ===== */
+(function () {
+  'use strict';
+
+  const Engine = window.CubeEngine;
+  const Solver = window.CubeSolver;
+  const { RubikCanvasRenderer } = window.CubeRenderer;
+  const { LAYER_GROUPS, GUIDE_STEPS, NOTATION_GUIDE } = window.GuideData;
+
+  // Core State
+  let cubies = Engine.createSolvedCubies();
+  let history = [];
+  let moveCount = 0;
+  let openStepNum = 1;
+  let isScrambling = false;
+  let animChain = Promise.resolve();
+  let sequenceToken = 0;
+
+  // Playback State
+  const playback = {
+    active: false,
+    title: '',
+    moves: [],
+    cursor: 0,
+    isPlaying: false,
+    timerId: null
+  };
+
+  // DOM Elements
+  const canvas = document.getElementById('rubikCanvas');
+  const moveCounterEl = document.getElementById('moveCounter');
+  const btnUndo = document.getElementById('btnUndo');
+  const btnScramble = document.getElementById('btnScramble');
+  const btnReset = document.getElementById('btnReset');
+  const btnHint = document.getElementById('btnHint');
+  const hintMenuWrap = document.getElementById('hintMenuWrap');
+  const hintMenu = document.getElementById('hintMenu');
+  const btnHintCurrentLayer = document.getElementById('btnHintCurrentLayer');
+  const btnHintWholeCube = document.getElementById('btnHintWholeCube');
+  const hintCurrentLayerDesc = document.getElementById('hintCurrentLayerDesc');
+  const hintWholeCubeDesc = document.getElementById('hintWholeCubeDesc');
+  let lastSolution = null;
+  const statusBadge = document.getElementById('statusBadge');
+  const statusText = document.getElementById('statusText');
+
+  const playbackBar = document.getElementById('playbackBar');
+  const playbackTitle = document.getElementById('playbackTitle');
+  const playbackMovesEl = document.getElementById('playbackMoves');
+  const playbackCounter = document.getElementById('playbackCounter');
+  const speedSelect = document.getElementById('speedSelect');
+  const btnStepBack = document.getElementById('btnStepBack');
+  const btnPlayPause = document.getElementById('btnPlayPause');
+  const btnStepNext = document.getElementById('btnStepNext');
+  const btnClosePlayback = document.getElementById('btnClosePlayback');
+
+  const layerProgressStrip = document.getElementById('layerProgressStrip');
+  const guideStepsList = document.getElementById('guideStepsList');
+  const notationList = document.getElementById('notationList');
+  const solverSummaryCard = document.getElementById('solverSummaryCard');
+  const solverStepsBreakdown = document.getElementById('solverStepsBreakdown');
+
+  const renderer = new RubikCanvasRenderer(canvas, {
+    cubies,
+    onSwipeMove: (moveStr) => {
+      if (isScrambling || playback.isPlaying) return;
+      performUserMove(moveStr);
+    }
+  });
+
+  function getSpeedMs() {
+    return parseInt(speedSelect.value, 10) || 800;
+  }
+
+  // Khoảng nghỉ giữa 2 nước xoay liên tiếp — cho người dùng kịp nhìn
+  // vị trí khối sau khi xoay xong và tìm nước tiếp theo trên thanh mô phỏng.
+  function getPauseMs() {
+    const dur = getSpeedMs();
+    return Math.max(200, Math.round(dur * 0.55));
+  }
+
+  function queueAnim(moveStr, duration = 200) {
+    const token = sequenceToken;
+    animChain = animChain.then(() => {
+      if (token !== sequenceToken) return;
+      return renderer.animateMove(moveStr, duration);
+    });
+    return animChain;
+  }
+
+  function performUserMove(moveStr, recordHistory = true) {
+    if (playback.active) {
+      stopPlayback(false);
+    }
+    if (recordHistory) {
+      history.push(moveStr);
+      moveCount++;
+    }
+    updateTopControls();
+    queueAnim(moveStr, 190).then(() => {
+      refreshAllAnalysis();
+    });
+  }
+
+  function performSequence(moves, duration = 180) {
+    if (playback.active) {
+      stopPlayback(false);
+    }
+    for (const mv of moves) {
+      history.push(mv);
+      moveCount++;
+      queueAnim(mv, duration);
+    }
+    updateTopControls();
+    animChain.then(() => {
+      refreshAllAnalysis();
+    });
+  }
+
+  function updateTopControls() {
+    moveCounterEl.textContent = String(moveCount);
+    btnUndo.disabled = history.length === 0 || isScrambling || playback.isPlaying;
+    btnScramble.disabled = isScrambling;
+  }
+
+  // --- Playback Controller ---
+  function startPlayback(title, moves, autoPlay = true) {
+    stopPlayback(false);
+    playback.active = true;
+    playback.title = title;
+    playback.moves = [...moves];
+    playback.cursor = 0;
+    playback.isPlaying = false;
+
+    playbackBar.classList.remove('hidden');
+    renderPlaybackBar();
+
+    if (autoPlay && playback.moves.length > 0) {
+      playback.isPlaying = true;
+      renderPlaybackBar();
+      playback.timerId = setTimeout(() => stepPlaybackLoop(), 700);
+    }
+  }
+
+  function stopPlayback(hideBar = true) {
+    playback.isPlaying = false;
+    if (playback.timerId) {
+      clearTimeout(playback.timerId);
+      playback.timerId = null;
+    }
+    if (hideBar) {
+      playback.active = false;
+      playbackBar.classList.add('hidden');
+    }
+    updateTopControls();
+  }
+
+  function stepPlaybackLoop() {
+    if (!playback.active || !playback.isPlaying) return;
+    if (playback.cursor >= playback.moves.length) {
+      playback.isPlaying = false;
+      renderPlaybackBar();
+      refreshAllAnalysis();
+      return;
+    }
+    const mv = playback.moves[playback.cursor];
+    playback.cursor++;
+    renderPlaybackBar();
+
+    const dur = getSpeedMs();
+    queueAnim(mv, dur).then(() => {
+      refreshAllAnalysis();
+      if (playback.active && playback.isPlaying) {
+        playback.timerId = setTimeout(() => stepPlaybackLoop(), getPauseMs());
+      }
+    });
+  }
+
+  function stepForwardOnce() {
+    if (!playback.active || playback.isPlaying || renderer.anim) return;
+    if (playback.cursor >= playback.moves.length) return;
+    const mv = playback.moves[playback.cursor];
+    playback.cursor++;
+    renderPlaybackBar();
+    queueAnim(mv, getSpeedMs()).then(() => {
+      refreshAllAnalysis();
+    });
+  }
+
+  function stepBackOnce() {
+    if (!playback.active || playback.isPlaying || renderer.anim) return;
+    if (playback.cursor <= 0) return;
+    playback.cursor--;
+    const inv = Engine.invertMove(playback.moves[playback.cursor]);
+    renderPlaybackBar();
+    queueAnim(inv, getSpeedMs()).then(() => {
+      refreshAllAnalysis();
+    });
+  }
+
+  function renderPlaybackBar() {
+    playbackTitle.textContent = playback.title;
+    playbackCounter.textContent = `${playback.cursor} / ${playback.moves.length}`;
+    btnStepBack.disabled = playback.isPlaying || playback.cursor <= 0;
+    btnStepNext.disabled = playback.isPlaying || playback.cursor >= playback.moves.length;
+
+    if (playback.cursor >= playback.moves.length) {
+      btnPlayPause.textContent = '↺ Chạy lại';
+    } else if (playback.isPlaying) {
+      btnPlayPause.textContent = '⏸ Tạm dừng';
+    } else {
+      btnPlayPause.textContent = '▶ Chạy tiếp';
+    }
+
+    playbackMovesEl.innerHTML = playback.moves
+      .map((mv, idx) => {
+        let cls = 'pb-chip';
+        if (idx < playback.cursor) cls += ' done';
+        else if (idx === playback.cursor) cls += ' current';
+        return `<span class="${cls}">${mv}</span>`;
+      })
+      .join('');
+
+    const currentChip = playbackMovesEl.querySelector('.pb-chip.current');
+    if (currentChip) {
+      currentChip.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+    updateTopControls();
+  }
+
+  // --- Analysis & UI Rendering ---
+  function refreshAllAnalysis() {
+    const solution = Solver.solvePhysicalLBL(cubies);
+    lastSolution = solution;
+    const { progress } = solution;
+    updateHintMenu(solution);
+
+    // Update top status badge
+    if (progress.solved) {
+      statusBadge.className = 'status-badge status-solved';
+      statusText.textContent = 'Đã giải hoàn chỉnh';
+    } else {
+      statusBadge.className = 'status-badge status-active';
+      const stepInfo = GUIDE_STEPS.find(s => s.step === progress.currentStep);
+      statusText.textContent = stepInfo ? `Đang ở ${stepInfo.title.split(':')[0]} (${solution.totalMoves} nước nữa)` : 'Đang giải';
+    }
+
+    renderLayerProgress(progress);
+    updateGuideStepStates(progress);
+    renderLiveSolver(solution);
+    updateTopControls();
+  }
+
+  function renderLayerProgress(progress) {
+    const l1Done = progress.stepsCompleted[2];
+    const l2Done = progress.stepsCompleted[3];
+    const l3Done = progress.stepsCompleted[7];
+
+    const l1Count = (progress.counts.crossDone + progress.counts.corners1Done) + '/8 viên';
+    const l2Count = progress.counts.midDone + '/4 cạnh';
+    const l3Text = l3Done ? 'Hoàn thành' : `Bước ${Math.max(4, progress.currentStep)}/7`;
+
+    const items = [
+      {
+        title: 'Tầng 1 (Trắng)',
+        sub: l1Done ? 'Đã xong ✓' : l1Count,
+        done: l1Done,
+        active: !l1Done
+      },
+      {
+        title: 'Tầng 2 (Giữa)',
+        sub: l2Done ? 'Đã xong ✓' : l2Count,
+        done: l2Done,
+        active: l1Done && !l2Done
+      },
+      {
+        title: 'Tầng 3 (Vàng)',
+        sub: l3Done ? 'Đã xong ✓' : l3Text,
+        done: l3Done,
+        active: l2Done && !l3Done
+      }
+    ];
+
+    layerProgressStrip.innerHTML = items
+      .map(it => `
+        <div class="layer-pill ${it.done ? 'done' : it.active ? 'active' : ''}">
+          <div class="lp-head">
+            <span>${it.title}</span>
+            ${it.done ? '<span>✓</span>' : ''}
+          </div>
+          <span class="lp-sub">${it.sub}</span>
+        </div>
+      `)
+      .join('');
+  }
+
+  function buildGuideAccordion() {
+    guideStepsList.innerHTML = GUIDE_STEPS.map(s => {
+      const layerBadgeClass =
+        s.layer === 'layer1' ? 'badge-layer1' : s.layer === 'layer2' ? 'badge-layer2' : 'badge-layer3';
+      const layerLabel =
+        s.layer === 'layer1' ? 'Tầng 1' : s.layer === 'layer2' ? 'Tầng 2' : 'Tầng 3';
+
+      const formulasHtml = s.formulas
+        .map((f, fIdx) => `
+          <div class="formula-box">
+            <span class="formula-label">${f.label}</span>
+            <div class="formula-row">
+              <div class="formula-chips">
+                ${f.moves.map(mv => `<button type="button" class="alg-chip" data-single-move="${mv}" title="Xoay 1 nước ${mv}">${mv}</button>`).join('')}
+              </div>
+              <button type="button" class="btn btn-sm btn-secondary" data-run-formula="${s.step}-${fIdx}">
+                ▶ Chạy công thức
+              </button>
+            </div>
+          </div>
+        `)
+        .join('');
+
+      const demosHtml = s.demos
+        .map((d, dIdx) => `
+          <button type="button" class="btn btn-sm btn-primary" data-demo="${s.step}-${dIdx}">
+            🎬 ${d.label}
+          </button>
+        `)
+        .join('');
+
+      return `
+        <article class="step-card ${s.step === openStepNum ? 'open' : ''}" data-step-card="${s.step}">
+          <button type="button" class="step-header" data-toggle-step="${s.step}">
+            <div class="step-header-left">
+              <span class="step-num">${s.step}</span>
+              <span class="step-title-text">${s.title.replace(/^Bước \d+:\s*/, '')}</span>
+            </div>
+            <span class="step-badge ${layerBadgeClass}">${layerLabel}</span>
+          </button>
+          <div class="step-body">
+            <p class="step-goal"><strong>Mục tiêu:</strong> ${s.goal}</p>
+            <div class="diagrams-row">${s.diagramsHtml}</div>
+            <ul class="step-tips">
+              ${s.tips.map(t => `<li>${t}</li>`).join('')}
+            </ul>
+            ${formulasHtml}
+            <div class="demo-actions">${demosHtml}</div>
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    // Notation grid
+    notationList.innerHTML = NOTATION_GUIDE.map(n => `
+      <div class="notation-item">
+        <span class="notation-key">${n.move}</span>
+        <span>${n.desc}</span>
+      </div>
+    `).join('');
+  }
+
+  function updateGuideStepStates(progress) {
+    const cards = guideStepsList.querySelectorAll('.step-card');
+    cards.forEach(card => {
+      const stepNum = parseInt(card.dataset.stepCard, 10);
+      card.classList.remove('is-completed', 'is-current');
+      const numEl = card.querySelector('.step-num');
+      if (progress.stepsCompleted[stepNum]) {
+        card.classList.add('is-completed');
+        numEl.textContent = '✓';
+      } else {
+        numEl.textContent = String(stepNum);
+        if (!progress.solved && progress.currentStep === stepNum) {
+          card.classList.add('is-current');
+        }
+      }
+    });
+  }
+
+  // --- Hint Menu: Giải tầng hiện tại / Giải toàn bộ khối ---
+  function getCurrentLayerPlan(solution) {
+    if (!solution || solution.progress.solved) return null;
+    const currentStep = solution.progress.currentStep;
+    const group = LAYER_GROUPS.find(g => g.steps.includes(currentStep));
+    if (!group) return null;
+    const layerNum = parseInt(String(group.id).replace(/\D/g, ''), 10) || 1;
+    const startStep = Math.max(currentStep, Math.min(...group.steps));
+    const endStep = Math.max(...group.steps);
+    const moves = solution.steps
+      .filter(s => s.step >= startStep && s.step <= endStep)
+      .flatMap(s => s.moves);
+    return { group, layerNum, startStep, endStep, moves };
+  }
+
+  function updateHintMenu(solution) {
+    if (!solution || !btnHintCurrentLayer) return;
+    const plan = getCurrentLayerPlan(solution);
+    const solved = solution.progress.solved;
+
+    btnHintCurrentLayer.disabled = !plan || plan.moves.length === 0;
+    hintCurrentLayerDesc.textContent = solved
+      ? 'Khối đã giải xong 🎉'
+      : plan
+        ? `Tầng ${plan.layerNum} • Bước ${plan.startStep}–${plan.endStep} • ${plan.moves.length} nước xoay`
+        : '—';
+
+    btnHintWholeCube.disabled = solved || solution.allMoves.length === 0;
+    hintWholeCubeDesc.textContent = solved
+      ? 'Khối đã giải xong 🎉'
+      : `Còn ${solution.totalMoves} nước xoay`;
+  }
+
+  function setHintMenuOpen(open) {
+    hintMenu.classList.toggle('hidden', !open);
+    btnHint.setAttribute('aria-expanded', String(open));
+  }
+
+  function closeHintMenu() {
+    setHintMenuOpen(false);
+  }
+
+  function renderLiveSolver(solution) {
+    const { progress, steps, allMoves, totalMoves, centerFrame } = solution;
+    const isNonCanonicalCenter = centerFrame.D !== 'D' || centerFrame.F !== 'F';
+    const centerNote = isNonCanonicalCenter
+      ? `<p class="solver-sub"><em>Lưu ý: Bạn đã xoay tầng giữa nên tâm Trắng hiện ở mặt ${Engine.FACE_INFO[centerFrame.D]?.short || centerFrame.D}. Các công thức bên dưới đã tự quy đổi theo góc nhìn hiện tại.</em></p>`
+      : '';
+
+    if (progress.solved) {
+      solverSummaryCard.className = 'solver-summary-card solved';
+      solverSummaryCard.innerHTML = `
+        <h3 class="solver-headline">🎉 Khối Rubik đã được giải hoàn chỉnh!</h3>
+        <p class="solver-sub">Bạn có thể tự do xoay thử các công thức hoặc nhấn "Xáo trộn" để thực hành giải lại từ đầu.</p>
+        <div class="solver-btn-row">
+          <button type="button" class="btn btn-sm btn-primary" id="btnSolverScramble">🔀 Xáo trộn ván mới</button>
+        </div>
+      `;
+      const btnSS = document.getElementById('btnSolverScramble');
+      if (btnSS) btnSS.addEventListener('click', scrambleCube);
+    } else {
+      const currentBucket = steps.find(s => s.step === progress.currentStep && s.moves.length > 0) || steps.find(s => s.moves.length > 0);
+      solverSummaryCard.className = 'solver-summary-card';
+      solverSummaryCard.innerHTML = `
+        <h3 class="solver-headline">Đang ở Bước ${progress.currentStep}/7 — Còn ${totalMoves} nước xoay</h3>
+        <p class="solver-sub">Trợ lý đã tính sẵn lộ trình giải từng tầng cho chính trạng thái khối Rubik hiện tại của bạn.</p>
+        ${centerNote}
+        <div class="solver-btn-row">
+          <button type="button" class="btn btn-sm btn-primary" id="btnAutoSolveAll">▶ Tự động giải toàn bộ</button>
+          ${currentBucket ? `<button type="button" class="btn btn-sm btn-success" id="btnSolveCurrentStep">⚡ Giải xong Bước ${currentBucket.step}</button>` : ''}
+          ${allMoves.length > 0 ? `<button type="button" class="btn btn-sm btn-secondary" id="btnSolveNextMove">⏭ Nước tiếp (${allMoves[0]})</button>` : ''}
+        </div>
+      `;
+
+      document.getElementById('btnAutoSolveAll')?.addEventListener('click', () => {
+        startPlayback('Trợ lý tự động giải từng tầng', allMoves, true);
+      });
+      document.getElementById('btnSolveCurrentStep')?.addEventListener('click', () => {
+        if (currentBucket) {
+          startPlayback(currentBucket.title, currentBucket.moves, true);
+        }
+      });
+      document.getElementById('btnSolveNextMove')?.addEventListener('click', () => {
+        if (allMoves.length > 0) {
+          performUserMove(allMoves[0], true);
+        }
+      });
+    }
+
+    solverStepsBreakdown.innerHTML = steps
+      .map(bucket => {
+        const done = progress.stepsCompleted[bucket.step];
+        const isCurrent = !progress.solved && progress.currentStep === bucket.step;
+        return `
+          <div class="solver-step-item ${done ? 'done' : isCurrent ? 'current' : ''}">
+            <div class="ssi-head">
+              <span class="ssi-title">${bucket.title}</span>
+              <span class="ssi-meta ${done ? 'done' : ''}">${done ? '✓ Đã xong' : `${bucket.moves.length} nước`}</span>
+            </div>
+            ${
+              !done && bucket.moves.length > 0
+                ? `<div class="ssi-moves">${bucket.moves.map(m => `<span class="ssi-move-pill">${m}</span>`).join('')}</div>
+                   <div class="solver-btn-row">
+                     <button type="button" class="btn btn-sm btn-ghost" data-load-step="${bucket.step}">▶ Mô phỏng bước này</button>
+                   </div>`
+                : ''
+            }
+          </div>
+        `;
+      })
+      .join('');
+
+    solverStepsBreakdown.querySelectorAll('[data-load-step]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const stNum = parseInt(btn.dataset.loadStep, 10);
+        const target = steps.find(s => s.step === stNum);
+        if (target && target.moves.length > 0) {
+          startPlayback(target.title, target.moves, true);
+        }
+      });
+    });
+  }
+
+  // --- Global Actions ---
+  function scrambleCube() {
+    if (isScrambling) return;
+    stopPlayback(true);
+    isScrambling = true;
+    const token = ++sequenceToken;
+    animChain = Promise.resolve();
+    history = [];
+    moveCount = 0;
+    updateTopControls();
+
+    const scr = Engine.generateScramble(18);
+    for (const mv of scr) {
+      queueAnim(mv, 65);
+    }
+    animChain.then(() => {
+      if (token !== sequenceToken) return;
+      isScrambling = false;
+      refreshAllAnalysis();
+    });
+  }
+
+  function resetCube() {
+    stopPlayback(true);
+    sequenceToken++;
+    isScrambling = false;
+    renderer.anim = null;
+    animChain = Promise.resolve();
+    cubies = Engine.createSolvedCubies();
+    renderer.setCubies(cubies);
+    history = [];
+    moveCount = 0;
+    refreshAllAnalysis();
+  }
+
+  function undoMove() {
+    if (history.length === 0 || isScrambling || playback.isPlaying || renderer.anim) return;
+    const last = history.pop();
+    moveCount = Math.max(0, moveCount - 1);
+    const inv = Engine.invertMove(last);
+    updateTopControls();
+    queueAnim(inv, 180).then(() => {
+      refreshAllAnalysis();
+    });
+  }
+
+  // --- Event Listeners ---
+  btnScramble.addEventListener('click', scrambleCube);
+  btnReset.addEventListener('click', resetCube);
+  btnUndo.addEventListener('click', undoMove);
+
+  // Hint button: bấm để mở menu 2 lựa chọn, bấm ra ngoài / Esc để đóng
+  btnHint.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setHintMenuOpen(hintMenu.classList.contains('hidden'));
+  });
+  document.addEventListener('click', (e) => {
+    if (hintMenuWrap && !hintMenuWrap.contains(e.target)) closeHintMenu();
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeHintMenu();
+  });
+
+  btnHintCurrentLayer.addEventListener('click', () => {
+    const solution = lastSolution || Solver.solvePhysicalLBL(cubies);
+    const plan = getCurrentLayerPlan(solution);
+    if (!plan || plan.moves.length === 0) return;
+    closeHintMenu();
+    startPlayback(`Gợi ý: Giải tầng ${plan.layerNum} (Bước ${plan.startStep}–${plan.endStep})`, plan.moves, true);
+  });
+
+  btnHintWholeCube.addEventListener('click', () => {
+    const solution = lastSolution || Solver.solvePhysicalLBL(cubies);
+    if (!solution.allMoves.length) return;
+    closeHintMenu();
+    startPlayback('Gợi ý: Giải toàn bộ khối', solution.allMoves, true);
+  });
+
+  // Move pad buttons
+  document.getElementById('movePad').addEventListener('click', (e) => {
+    const btn = e.target.closest('.move-btn');
+    if (!btn || isScrambling || playback.isPlaying) return;
+    performUserMove(btn.dataset.move, true);
+  });
+
+  // Camera presets
+  document.querySelectorAll('.cam-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderer.setCameraPreset(parseFloat(btn.dataset.yaw), parseFloat(btn.dataset.pitch));
+    });
+  });
+
+  // Right Panel Tabs
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.tab;
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.toggle('active', b === btn);
+        b.setAttribute('aria-selected', String(b === btn));
+      });
+      document.getElementById('tabTutorial').classList.toggle('active', target === 'tutorial');
+      document.getElementById('tabSolver').classList.toggle('active', target === 'solver');
+    });
+  });
+
+  // Guide accordion & demo buttons delegation
+  guideStepsList.addEventListener('click', (e) => {
+    const toggleBtn = e.target.closest('[data-toggle-step]');
+    if (toggleBtn) {
+      const stepNum = parseInt(toggleBtn.dataset.toggleStep, 10);
+      openStepNum = openStepNum === stepNum ? 0 : stepNum;
+      guideStepsList.querySelectorAll('.step-card').forEach(card => {
+        card.classList.toggle('open', parseInt(card.dataset.stepCard, 10) === openStepNum);
+      });
+      return;
+    }
+
+    const singleMoveBtn = e.target.closest('[data-single-move]');
+    if (singleMoveBtn && !isScrambling && !playback.isPlaying) {
+      performUserMove(singleMoveBtn.dataset.singleMove, true);
+      return;
+    }
+
+    const formulaBtn = e.target.closest('[data-run-formula]');
+    if (formulaBtn && !isScrambling && !playback.isPlaying) {
+      const [stStr, idxStr] = formulaBtn.dataset.runFormula.split('-');
+      const stObj = GUIDE_STEPS.find(s => s.step === parseInt(stStr, 10));
+      const fObj = stObj?.formulas[parseInt(idxStr, 10)];
+      if (fObj) performSequence(fObj.moves, getSpeedMs());
+      return;
+    }
+
+    const demoBtn = e.target.closest('[data-demo]');
+    if (demoBtn && !isScrambling) {
+      const [stStr, idxStr] = demoBtn.dataset.demo.split('-');
+      const stObj = GUIDE_STEPS.find(s => s.step === parseInt(stStr, 10));
+      const dObj = stObj?.demos[parseInt(idxStr, 10)];
+      if (dObj) {
+        stopPlayback(false);
+        sequenceToken++;
+        renderer.anim = null;
+        animChain = Promise.resolve();
+        cubies = Engine.createSolvedCubies();
+        Engine.applyMoves(cubies, dObj.setup);
+        renderer.setCubies(cubies);
+        history = [];
+        moveCount = 0;
+        if (typeof dObj.camYaw === 'number') {
+          renderer.setCameraPreset(dObj.camYaw, dObj.camPitch);
+          document.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('active'));
+        }
+        refreshAllAnalysis();
+        startPlayback(dObj.label, dObj.moves, true);
+      }
+    }
+  });
+
+  // Playback Bar Controls
+  btnStepBack.addEventListener('click', stepBackOnce);
+  btnStepNext.addEventListener('click', stepForwardOnce);
+  btnClosePlayback.addEventListener('click', () => stopPlayback(true));
+  btnPlayPause.addEventListener('click', () => {
+    if (!playback.active) return;
+    if (playback.cursor >= playback.moves.length) {
+      // Replay from start by rewinding instantly? Better: invert all played moves back to 0 instantly!
+      for (let i = playback.moves.length - 1; i >= 0; i--) {
+        Engine.applyMove(cubies, Engine.invertMove(playback.moves[i]));
+      }
+      playback.cursor = 0;
+      playback.isPlaying = true;
+      renderPlaybackBar();
+      refreshAllAnalysis();
+      playback.timerId = setTimeout(() => stepPlaybackLoop(), getPauseMs());
+      return;
+    }
+
+    if (playback.isPlaying) {
+      playback.isPlaying = false;
+      if (playback.timerId) {
+        clearTimeout(playback.timerId);
+        playback.timerId = null;
+      }
+      renderPlaybackBar();
+    } else {
+      playback.isPlaying = true;
+      renderPlaybackBar();
+      stepPlaybackLoop();
+    }
+  });
+
+  // Keyboard Shortcuts
+  window.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+    const key = e.key.toUpperCase();
+    if (['U', 'D', 'L', 'R', 'F', 'B'].includes(key)) {
+      e.preventDefault();
+      if (isScrambling || playback.isPlaying) return;
+      performUserMove(e.shiftKey ? key + "'" : key, true);
+    } else if (key === 'Z') {
+      e.preventDefault();
+      undoMove();
+    } else if (e.code === 'Space' && playback.active) {
+      e.preventDefault();
+      btnPlayPause.click();
+    }
+  });
+
+  // Init
+  buildGuideAccordion();
+  refreshAllAnalysis();
+})();
+
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6eae137cf200a04',t:'MTc5ODA2NTc0OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6eae137cf200a04',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
